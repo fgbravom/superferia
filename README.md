@@ -12,6 +12,8 @@ pasillo, en el orden del recorrido de compra. Se puede instalar como app (PWA).
   Los filtros se mantienen al cambiar de vista y se ven (y se quitan) en la barra sobre la lista.
 - **Fotos de productos**: cámara o galería en el celular; elegir archivo, arrastrar o pegar (Ctrl+V) en el PC.
   Se comprimen en el navegador (WebP, ~900 px) antes de guardarse.
+- **Fotos del catálogo**: 116 de los 119 productos de la semilla traen una foto libre de Wikimedia Commons
+  (`public/productos/`, créditos en `public/productos/CREDITOS.md`). Se pueden cambiar o quitar como cualquier foto.
 - Vista lista o cuadrícula, modo claro/oscuro/sistema, atajos de teclado en el PC (`/`, `N`, `1`–`3`).
 - Exportar e importar JSON.
 
@@ -79,7 +81,8 @@ docker exec supabase_db_despensa psql -U postgres -c "insert into public.miembro
 2. Aplica el esquema y la semilla, con cualquiera de estas dos vías:
    - **SQL editor** del panel: pega y ejecuta `supabase/migrations/0001_init.sql`, `supabase/migrations/0002_imagenes.sql`
      (columna `imagen` y bucket de fotos), `supabase/migrations/0003_estado_y_categorias.sql` (estado y categorías
-     por pasillo) y luego `supabase/seed.sql`.
+     por pasillo), `supabase/migrations/0004_fotos_catalogo.sql` (fotos del catálogo para los productos sin foto)
+     y luego `supabase/seed.sql`.
    - **CLI**: `npx supabase link --project-ref <ref>` y `npx supabase db push` (aplica las migraciones).
      La semilla (`supabase/seed.sql`) se ejecuta aparte en el SQL editor.
 3. Autoriza a las personas de la casa insertando sus correos **en minúscula** en `miembros`:
@@ -120,7 +123,8 @@ Notas:
 ```
 src/
   domain/   tipos, categorías, filtros, formato CLP, texto para WhatsApp, validación de importación (con pruebas)
-  data/     interfaz Repositorio, RepoLocal, RepoSupabase, hook useProductos (optimista), seed.json
+  data/     interfaz Repositorio, RepoLocal, RepoSupabase, hook useProductos (optimista), seed.json,
+            fotosCatalogo (nombre → foto de public/productos)
   auth/     login, pantallas de acceso y hook useAuth (solo modo Supabase)
   ui/       componentes: encabezado, barra lateral y navegación inferior, lista/cuadrícula,
             diálogos (<dialog> nativo), campo de foto, ajustes, toast, preferencias (tema, disposición)
