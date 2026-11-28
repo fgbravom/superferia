@@ -224,14 +224,14 @@ export function Despensa({ repo, email, onSalir, workspaces: ws }: Props) {
     return () => window.removeEventListener('keydown', alTeclear)
   }, [])
 
-  const selector = (variante: 'bloque' | 'pildora') =>
+  const selector = (variante: 'bloque' | 'etiqueta') =>
     ws && (
       <SelectorWorkspace
         nombre={ws.activo.nombre}
         pendientes={ws.invitaciones.length}
         variante={variante}
         onAbrir={() => setPanelWorkspace('menu')}
-        // Barra lateral (escritorio): lista desplegable bajo el botón. Encabezado móvil: hoja inferior.
+        // Barra lateral (escritorio): lista desplegable bajo el botón. Sobre el título (móvil): hoja inferior.
         desplegable={
           variante === 'bloque'
             ? {
@@ -324,11 +324,12 @@ export function Despensa({ repo, email, onSalir, workspaces: ws }: Props) {
           onCompartir={() => void compartir()}
           onAgregar={nuevo}
           onAjustes={() => setAjustesAbiertos(true)}
-          selector={selector('pildora')}
         />
 
         <main className="mx-auto max-w-[110rem] px-4 pt-4 pb-[calc(10.5rem+env(safe-area-inset-bottom))] md:px-6 lg:px-10 lg:pt-6 lg:pb-16">
           <div className="mb-4 lg:hidden">
+            {/* El workspace va con el título y no en lo pegajoso: se cambia poco y así el encabezado queda bajo. */}
+            {ws && <div className="mb-1 flex">{selector('etiqueta')}</div>}
             <h1 className="text-[1.75rem] leading-tight font-semibold tracking-tight">{nombreVista}</h1>
             <p className="mt-0.5 text-sm text-tinta-3 tabular-nums">{cargando ? ' ' : resumen}</p>
           </div>

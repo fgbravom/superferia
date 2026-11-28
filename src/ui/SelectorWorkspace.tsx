@@ -15,8 +15,8 @@ interface PropsSelector {
   nombre: string
   /** Invitaciones pendientes: se muestran como insignia. */
   pendientes: number
-  /** bloque: ocupa todo el ancho (barra lateral). pildora: se ajusta al contenido (encabezado móvil). */
-  variante: 'bloque' | 'pildora'
+  /** bloque: botón a todo el ancho (barra lateral). etiqueta: texto discreto sobre el título (móvil). */
+  variante: 'bloque' | 'etiqueta'
   onAbrir: () => void
   /** Si viene, el botón despliega la lista bajo él (escritorio) en vez de llamar a `onAbrir` (hoja en móvil). */
   desplegable?: OpcionesDesplegable
@@ -48,11 +48,14 @@ function BotonSelector({
       aria-haspopup={abierto === undefined ? 'dialog' : 'menu'}
       aria-expanded={abierto}
       title="Cambiar de workspace"
-      className={`flex h-11 items-center gap-2.5 rounded-xl border border-linea bg-superficie px-3 text-left text-[0.9375rem] font-medium transition hover:border-linea-fuerte active:scale-[0.98] ${
-        variante === 'bloque' ? 'w-full' : 'max-w-full'
-      }`}
+      className={
+        variante === 'bloque'
+          ? 'flex h-11 w-full items-center gap-2.5 rounded-xl border border-linea bg-superficie px-3 text-left text-[0.9375rem] font-medium transition hover:border-linea-fuerte active:scale-[0.98]'
+          : // Área táctil de 44 px; los márgenes negativos evitan que empuje el título.
+            '-mx-2 -my-2.5 flex h-11 max-w-[calc(100%+1rem)] items-center gap-1.5 rounded-lg px-2 text-left text-sm font-medium text-tinta-2 transition hover:text-tinta active:opacity-70'
+      }
     >
-      <Users size={17} className="shrink-0 text-tinta-2" aria-hidden="true" />
+      <Users size={variante === 'bloque' ? 17 : 15} className="shrink-0 text-tinta-2" aria-hidden="true" />
       <span className="sr-only">Workspace:</span>
       <span className="min-w-0 flex-1 truncate">{nombre}</span>
       {pendientes > 0 && (

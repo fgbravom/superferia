@@ -1,4 +1,4 @@
-import type { ReactNode, Ref } from 'react'
+import type { Ref } from 'react'
 import { LayoutGrid, List, Plus, Search, Settings, Share2, X } from 'lucide-react'
 import { META_CATEGORIA, META_ETIQUETA, tono } from '../domain/categorias'
 import { CATEGORIAS, ETIQUETAS, type Categoria, type Disposicion, type Etiqueta } from '../domain/tipos'
@@ -22,8 +22,6 @@ interface Props {
   onCompartir: () => void
   onAgregar: () => void
   onAjustes: () => void
-  /** Selector de workspace (solo con cuenta): fila propia sobre el buscador, hasta lg. */
-  selector?: ReactNode
 }
 
 /**
@@ -40,7 +38,6 @@ export function Encabezado(props: Props) {
       ref={refAlto}
       className="sticky top-0 z-20 border-b border-linea/70 bg-fondo/85 pt-[env(safe-area-inset-top)] backdrop-blur-xl backdrop-saturate-150"
     >
-      {props.selector && <div className="flex px-4 pt-3 md:px-6 lg:hidden">{props.selector}</div>}
       <div className="flex items-center gap-2 px-4 pt-3 pb-2 md:px-6 lg:gap-4 lg:px-10 lg:py-4">
         <div className="hidden min-w-0 lg:block lg:w-64 lg:shrink-0">
           <h1 className="truncate text-2xl font-semibold tracking-tight">{props.titulo}</h1>
