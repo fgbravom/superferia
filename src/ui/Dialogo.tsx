@@ -26,8 +26,14 @@ export function Dialogo({ titulo, onCerrar, children, pie, variante = 'panel', d
 
   useEffect(() => {
     const d = ref.current
-    if (d && !d.open) d.showModal()
-    return () => d?.close()
+    if (!d) return
+    if (!d.open) d.showModal()
+    // showModal enfocaría el primer botón (la X). Se prefiere el campo marcado con data-autofocus
+    // o, si no hay, el propio diálogo (sin anillo de foco sobre la X).
+    const destino = d.querySelector<HTMLElement>('[data-autofocus]')
+    if (destino) destino.focus()
+    else d.focus()
+    return () => d.close()
   }, [])
 
   if (variante === 'alerta') {
@@ -36,12 +42,13 @@ export function Dialogo({ titulo, onCerrar, children, pie, variante = 'panel', d
         ref={ref}
         role="alertdialog"
         aria-label={titulo}
+        tabIndex={-1}
         onCancel={(e) => {
           e.preventDefault()
           cerrarRef.current()
         }}
         onClick={(e) => e.target === e.currentTarget && cerrarRef.current()}
-        className="m-auto w-[calc(100%-2.5rem)] max-w-sm animate-pop rounded-3xl bg-superficie text-tinta shadow-flota"
+        className="m-auto w-[calc(100%-2.5rem)] outline-none max-w-sm animate-pop rounded-3xl bg-superficie text-tinta shadow-flota"
       >
         <div className="p-6">
           <h2 className="text-lg font-semibold tracking-tight">{titulo}</h2>
@@ -56,12 +63,13 @@ export function Dialogo({ titulo, onCerrar, children, pie, variante = 'panel', d
     <dialog
       ref={ref}
       aria-label={titulo}
+      tabIndex={-1}
       onCancel={(e) => {
         e.preventDefault()
         cerrarRef.current()
       }}
       onClick={(e) => e.target === e.currentTarget && cerrarRef.current()}
-      className="mt-auto mb-0 w-full animate-sube bg-superficie text-tinta shadow-flota max-md:max-h-[94dvh] max-md:rounded-t-[1.75rem] md:mr-0 md:ml-auto md:h-dvh md:w-[30rem] md:animate-entra-derecha md:rounded-l-[1.75rem]"
+      className="mt-auto mb-0 w-full animate-sube outline-none bg-superficie text-tinta shadow-flota max-md:max-h-[94dvh] max-md:rounded-t-[1.75rem] md:mr-0 md:ml-auto md:h-dvh md:w-[30rem] md:animate-entra-derecha md:rounded-l-[1.75rem]"
     >
       <div className="flex max-h-[inherit] flex-col md:h-full">
         <div className="mx-auto mt-2.5 h-1 w-10 shrink-0 rounded-full bg-linea-fuerte md:hidden" aria-hidden="true" />
@@ -100,7 +108,7 @@ export function Confirmar({
   return (
     <Dialogo variante="alerta" titulo={titulo} descripcion={mensaje} onCerrar={onCancelar}>
       <div className="grid grid-cols-2 gap-3">
-        <button type="button" className="btn-secundario" onClick={onCancelar} autoFocus>
+        <button type="button" className="btn-secundario" onClick={onCancelar} data-autofocus>
           Cancelar
         </button>
         <button type="button" className={peligro ? 'btn-peligro' : 'btn-primario'} onClick={onConfirmar}>
