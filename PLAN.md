@@ -36,7 +36,7 @@ Datos con dos repositorios bajo la misma interfaz:
 
 - **Local** (localStorage, semilla con los 119 productos de Notion): funciona sin backend.
 - **Supabase**: se activa si existen `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY`.
-  Login con correo y contraseña, RLS con lista blanca `miembros`, realtime entre dispositivos.
+  Login con correo y contraseña, RLS por workspace (miembros e invitaciones), realtime entre dispositivos.
 
 ## Fases
 
@@ -53,3 +53,5 @@ Datos con dos repositorios bajo la misma interfaz:
 Mobile first sin descuidar el PC: barra lateral y atajos de teclado en escritorio, navegación inferior en el
 celular; sistema de diseño con tokens OKLCH y tema claro/oscuro/sistema; fotos de productos (IndexedDB en local,
 Storage en Supabase, migración `0002_imagenes.sql`); diálogos sobre `<dialog>` nativo; vista lista o cuadrícula.
+
+Workspaces compartidos: ver docs/plan-workspaces.md
