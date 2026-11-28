@@ -32,7 +32,7 @@ export function Login({ onEntrar, onRegistrar }: Props) {
       <div className="w-full max-w-sm rounded-[2rem] border border-linea bg-superficie p-7 shadow-flota sm:p-9">
         <div className="flex flex-col items-center gap-4">
           <Marca grande />
-          <h1 className="text-2xl font-semibold tracking-tight">Despensa</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">SuperFeria</h1>
         </div>
         <p className="mt-1 text-center text-tinta-2">
           {creando ? 'Crea tu cuenta' : 'Entra con tu correo y contraseña'}

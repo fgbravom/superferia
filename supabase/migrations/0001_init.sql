@@ -1,4 +1,4 @@
--- Despensa: productos compartidos por el hogar.
+-- SuperFeria: productos compartidos por el hogar.
 -- Acceso: solo usuarios autenticados cuyo correo esté en public.miembros.
 
 create table if not exists public.miembros (

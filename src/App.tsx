@@ -28,7 +28,7 @@ function ConAuth({ cliente }: { cliente: SupabaseClient }) {
       return <Login onEntrar={entrar} onRegistrar={registrar} />
     case 'no-autorizado':
       return (
-        <PantallaMensaje titulo="Tu correo no está autorizado para esta despensa" detalle={estado.email}>
+        <PantallaMensaje titulo="Tu correo no está autorizado para usar SuperFeria" detalle={estado.email}>
           <button type="button" className="btn-primario mt-3" onClick={() => void salir()}>
             Cerrar sesión
           </button>

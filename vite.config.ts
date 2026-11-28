@@ -11,8 +11,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['icon.svg', 'apple-touch-icon.png'],
       manifest: {
-        name: 'Despensa',
-        short_name: 'Despensa',
+        name: 'SuperFeria',
+        short_name: 'SuperFeria',
         description: 'Lista de víveres de la casa: qué tenemos y qué hay que comprar.',
         lang: 'es-CL',
         start_url: '/',

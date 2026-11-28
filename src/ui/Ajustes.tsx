@@ -37,7 +37,7 @@ export function Ajustes({ modo, email, productos, tema, onTema, onReemplazar, on
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url
-    a.download = `despensa-${new Date().toISOString().slice(0, 10)}.json`
+    a.download = `superferia-${new Date().toISOString().slice(0, 10)}.json`
     a.click()
     URL.revokeObjectURL(url)
     avisar('Copia exportada')
