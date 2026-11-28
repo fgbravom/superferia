@@ -6,8 +6,8 @@ import type { ProductoInput } from '../domain/tipos'
 
 const base: ProductoInput = {
   nombre: 'Arroz',
-  categoria: 'Alimentos',
-  tenemos: false,
+  categoria: 'Despensa',
+  estado: 'falta',
   etiquetas: [],
   precio: null,
   cantidad: null,
@@ -38,14 +38,14 @@ describe('useProductos', () => {
     const id = hook.result.current.productos[0].id
     let promesa!: Promise<boolean>
     act(() => {
-      promesa = hook.result.current.actualizar(id, { tenemos: true })
+      promesa = hook.result.current.actualizar(id, { estado: 'hay' })
     })
-    expect(hook.result.current.productos[0].tenemos).toBe(true) // ya visible
+    expect(hook.result.current.productos[0].estado).toBe('hay') // ya visible
     await act(async () => {
       liberar()
       await promesa
     })
-    expect(hook.result.current.productos[0].tenemos).toBe(true)
+    expect(hook.result.current.productos[0].estado).toBe('hay')
   })
 
   it('revierte y avisa si el repositorio falla', async () => {
@@ -54,10 +54,10 @@ describe('useProductos', () => {
     const id = hook.result.current.productos[0].id
     let ok = true
     await act(async () => {
-      ok = await hook.result.current.actualizar(id, { tenemos: true, precio: 100 })
+      ok = await hook.result.current.actualizar(id, { estado: 'hay', precio: 100 })
     })
     expect(ok).toBe(false)
-    expect(hook.result.current.productos[0].tenemos).toBe(false)
+    expect(hook.result.current.productos[0].estado).toBe('falta')
     expect(hook.result.current.productos[0].precio).toBeNull()
     expect(avisar).toHaveBeenCalledWith(expect.stringContaining('sin red'))
   })

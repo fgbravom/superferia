@@ -1,25 +1,35 @@
-// Orden fijo de las categorías (el mismo de Notion).
+/**
+ * Categorías: un solo criterio, el pasillo donde se compra. El orden es el del recorrido
+ * (feria → supermercado → aseo), y es el mismo en que se agrupa la lista.
+ */
 export const CATEGORIAS = [
-  'Alimentos',
-  'Aseo',
-  'Cocina',
-  'Condimentos',
-  'Extras',
   'Feria',
-  'Higiene',
-  'Personal',
-  'Refrigerados/Congelados',
+  'Despensa',
+  'Condimentos',
+  'Refrigerados',
+  'Desechables',
+  'Limpieza',
+  'Cuidado personal',
+  'Mascotas',
 ] as const
 export type Categoria = (typeof CATEGORIAS)[number]
 
-export const ETIQUETAS = ['Queda poco', 'Muy caro', 'Quincena'] as const
+/**
+ * Cuánto queda en casa. `poco` cuenta como por comprar (no urgente) y se marca en la lista.
+ * Reemplaza al antiguo `tenemos` + etiqueta "Queda poco".
+ */
+export const ESTADOS = ['hay', 'poco', 'falta'] as const
+export type Estado = (typeof ESTADOS)[number]
+
+/** Etiquetas: atributos opcionales que no dependen del stock ni del precio. */
+export const ETIQUETAS = ['Quincena'] as const
 export type Etiqueta = (typeof ETIQUETAS)[number]
 
 export interface Producto {
   id: string
   nombre: string
   categoria: Categoria
-  tenemos: boolean
+  estado: Estado
   etiquetas: Etiqueta[]
   /** Precio estimado en CLP de la línea completa (no unitario). */
   precio: number | null

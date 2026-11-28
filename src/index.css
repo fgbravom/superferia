@@ -1,14 +1,14 @@
 @import 'tailwindcss';
 
 /*
- * Sistema de diseño de Despensa.
+ * Sistema de diseño de SuperFeria.
  *
  * 1. Tokens primitivos en OKLCH (:root y .dark): papel cálido, tinta, acento albahaca.
  * 2. @theme inline los expone como utilidades semánticas: bg-fondo, bg-superficie, text-tinta-2,
  *    border-linea, bg-acento, etc. En los componentes solo se usan nombres semánticos, nunca
  *    colores crudos de Tailwind (green-600, neutral-200…).
  * 3. Tinte por tono: cada categoría y etiqueta define solo su tono (--h) y la clase .tinte
- *    calcula fondo y texto con la luminosidad del tema. Un tono, nueve categorías distinguibles,
+ *    calcula fondo y texto con la luminosidad del tema. Un tono, ocho categorías distinguibles,
  *    contraste parejo en claro y oscuro.
  */
 
@@ -120,7 +120,6 @@
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
-    scrollbar-gutter: stable;
   }
   html:has(dialog[open]) {
     overflow: hidden;

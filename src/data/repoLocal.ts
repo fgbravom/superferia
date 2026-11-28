@@ -1,3 +1,4 @@
+import { categoriaDe, estadoDe, esV1, etiquetasDe } from '../domain/migracion'
 import type { Producto, ProductoInput, ProductoPatch } from '../domain/tipos'
 import { borrarLocal, borrarTodasLocal, guardarLocal } from './imagenes'
 import type { Repositorio } from './repositorio'
@@ -8,6 +9,20 @@ export const CLAVE_LOCAL = 'despensa:v1'
 function nuevoProducto(input: ProductoInput): Producto {
   const ahora = new Date().toISOString()
   return { ...input, id: crypto.randomUUID(), created_at: ahora, updated_at: ahora }
+}
+
+/** Producto guardado en cualquier versión → modelo actual (las fotos llegaron después: `imagen` puede faltar). */
+function normalizarGuardado(o: Record<string, unknown>): Producto {
+  const { tenemos: _tenemos, ...resto } = o as Record<string, unknown> & Producto
+  const nombre = String(o.nombre ?? '')
+  return {
+    ...resto,
+    nombre,
+    categoria: categoriaDe(nombre, o.categoria) ?? 'Despensa',
+    estado: estadoDe(o),
+    etiquetas: etiquetasDe(o.etiquetas),
+    imagen: (o.imagen as string | null | undefined) ?? null,
+  }
 }
 
 export class RepoLocal implements Repositorio {
@@ -26,13 +41,18 @@ export class RepoLocal implements Repositorio {
       this.escribir(sembrados)
       return sembrados
     }
+    let datos: unknown
     try {
-      const datos: unknown = JSON.parse(crudo)
-      // Los datos guardados antes de las fotos no traen `imagen`.
-      return Array.isArray(datos) ? (datos as Producto[]).map((p) => ({ ...p, imagen: p.imagen ?? null })) : []
+      datos = JSON.parse(crudo)
     } catch {
       return []
     }
+    if (!Array.isArray(datos)) return []
+    const guardados = datos as Record<string, unknown>[]
+    const productos = guardados.map(normalizarGuardado)
+    // Datos del modelo v1: se convierten una vez y se reescriben.
+    if (guardados.some(esV1)) this.escribir(productos)
+    return productos
   }
 
   private escribir(productos: Producto[]): void {

@@ -50,12 +50,11 @@ export function useTema() {
   return { tema, setTema }
 }
 
-/** Lista o cuadrícula; por defecto, cuadrícula en pantallas anchas y lista en el celular. */
+/** Lista (por defecto: más densa, sirve con o sin fotos) o cuadrícula (luce cuando hay fotos). */
 export function useDisposicion() {
   const [disposicion, setEstado] = useState<Disposicion>(() => {
     const d = leer(CLAVE_DISPOSICION)
-    if (d === 'lista' || d === 'cuadricula') return d
-    return matchMedia('(min-width: 1024px)').matches ? 'cuadricula' : 'lista'
+    return d === 'cuadricula' ? 'cuadricula' : 'lista'
   })
 
   const setDisposicion = useCallback((d: Disposicion) => {

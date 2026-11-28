@@ -1,12 +1,16 @@
 import {
   CATEGORIAS,
   type Categoria,
+  type Estado,
   type Etiqueta,
   type Filtros,
   type GrupoCategoria,
   type Producto,
   type Vista,
 } from './tipos'
+
+/** Lo mínimo que miran los filtros: sirve también para un producto que aún no se guarda. */
+export type Filtrable = Pick<Producto, 'nombre' | 'categoria' | 'estado' | 'etiquetas'>
 
 /** Minúsculas y sin tildes, para comparar texto. */
 export function normalizar(texto: string): string {
@@ -17,31 +21,51 @@ export function normalizar(texto: string): string {
     .trim()
 }
 
-export function filtrarPorVista(productos: Producto[], vista: Vista): Producto[] {
-  if (vista === 'por-comprar') return productos.filter((p) => !p.tenemos)
-  if (vista === 'en-casa') return productos.filter((p) => p.tenemos)
-  return productos
+/** Por comprar = lo que falta y lo que queda poco. En casa = lo que hay. */
+export function estaEnVista(estado: Estado, vista: Vista): boolean {
+  if (vista === 'por-comprar') return estado !== 'hay'
+  if (vista === 'en-casa') return estado === 'hay'
+  return true
 }
 
-export function filtrarPorCategoria(productos: Producto[], categoria: Categoria | null): Producto[] {
+/** La vista donde aparece un producto con ese estado (para "Ver" tras guardarlo fuera de la vista actual). */
+export function vistaDe(estado: Estado): Exclude<Vista, 'todos'> {
+  return estado === 'hay' ? 'en-casa' : 'por-comprar'
+}
+
+/** Busca en el nombre y en la categoría ("feria" muestra toda la feria). */
+export function coincideBusqueda(p: Pick<Producto, 'nombre' | 'categoria'>, consulta: string): boolean {
+  const q = normalizar(consulta)
+  return !q || normalizar(p.nombre).includes(q) || normalizar(p.categoria).includes(q)
+}
+
+export function cumpleFiltros(p: Filtrable, f: Filtros): boolean {
+  return (
+    estaEnVista(p.estado, f.vista) &&
+    (f.categoria === null || p.categoria === f.categoria) &&
+    (f.etiqueta === null || p.etiquetas.includes(f.etiqueta)) &&
+    coincideBusqueda(p, f.busqueda)
+  )
+}
+
+export function filtrarPorVista<T extends Filtrable>(productos: T[], vista: Vista): T[] {
+  return productos.filter((p) => estaEnVista(p.estado, vista))
+}
+
+export function filtrarPorCategoria<T extends Filtrable>(productos: T[], categoria: Categoria | null): T[] {
   return categoria ? productos.filter((p) => p.categoria === categoria) : productos
 }
 
-export function filtrarPorEtiqueta(productos: Producto[], etiqueta: Etiqueta | null): Producto[] {
+export function filtrarPorEtiqueta<T extends Filtrable>(productos: T[], etiqueta: Etiqueta | null): T[] {
   return etiqueta ? productos.filter((p) => p.etiquetas.includes(etiqueta)) : productos
 }
 
-export function buscar(productos: Producto[], consulta: string): Producto[] {
-  const q = normalizar(consulta)
-  if (!q) return productos
-  return productos.filter((p) => normalizar(p.nombre).includes(q))
+export function buscar<T extends Filtrable>(productos: T[], consulta: string): T[] {
+  return productos.filter((p) => coincideBusqueda(p, consulta))
 }
 
-export function filtrarProductos(productos: Producto[], filtros: Filtros): Producto[] {
-  return buscar(
-    filtrarPorEtiqueta(filtrarPorCategoria(filtrarPorVista(productos, filtros.vista), filtros.categoria), filtros.etiqueta),
-    filtros.busqueda,
-  )
+export function filtrarProductos<T extends Filtrable>(productos: T[], filtros: Filtros): T[] {
+  return productos.filter((p) => cumpleFiltros(p, filtros))
 }
 
 export function compararPorNombre(a: Producto, b: Producto): number {

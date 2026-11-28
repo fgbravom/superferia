@@ -1,7 +1,16 @@
 import { useState, type FormEvent } from 'react'
 import { Check, LoaderCircle, Trash2 } from 'lucide-react'
-import { META_CATEGORIA, META_ETIQUETA, tono } from '../domain/categorias'
-import { CATEGORIAS, ETIQUETAS, type Categoria, type Etiqueta, type Producto, type ProductoInput } from '../domain/tipos'
+import { META_CATEGORIA, META_ESTADO, META_ETIQUETA, tono } from '../domain/categorias'
+import {
+  CATEGORIAS,
+  ESTADOS,
+  ETIQUETAS,
+  type Categoria,
+  type Estado,
+  type Etiqueta,
+  type Producto,
+  type ProductoInput,
+} from '../domain/tipos'
 import { CampoFoto, type CambioFoto } from './CampoFoto'
 import { Confirmar, Dialogo } from './Dialogo'
 
@@ -11,7 +20,7 @@ interface Props {
   /** null = producto nuevo. */
   producto: Producto | null
   /** Valores de partida para un producto nuevo. */
-  inicial: Pick<ProductoInput, 'categoria' | 'tenemos'>
+  inicial: Pick<ProductoInput, 'categoria' | 'estado' | 'etiquetas'>
   onGuardar: (datos: DatosProducto, foto: CambioFoto) => Promise<void>
   onEliminar: () => void
   onCerrar: () => void
@@ -23,8 +32,8 @@ const miles = new Intl.NumberFormat('es-CL')
 export function HojaProducto({ producto, inicial, onGuardar, onEliminar, onCerrar, avisar }: Props) {
   const [nombre, setNombre] = useState(producto?.nombre ?? '')
   const [categoria, setCategoria] = useState<Categoria>(producto?.categoria ?? inicial.categoria)
-  const [tenemos, setTenemos] = useState(producto?.tenemos ?? inicial.tenemos)
-  const [etiquetas, setEtiquetas] = useState<Etiqueta[]>(producto?.etiquetas ?? [])
+  const [estado, setEstado] = useState<Estado>(producto?.estado ?? inicial.estado)
+  const [etiquetas, setEtiquetas] = useState<Etiqueta[]>(producto?.etiquetas ?? inicial.etiquetas)
   const [precio, setPrecio] = useState(producto?.precio != null ? String(producto.precio) : '')
   const [cantidad, setCantidad] = useState(producto?.cantidad ?? '')
   const [foto, setFoto] = useState<CambioFoto>({ tipo: 'igual' })
@@ -42,7 +51,7 @@ export function HojaProducto({ producto, inicial, onGuardar, onEliminar, onCerra
         {
           nombre: nombre.trim(),
           categoria,
-          tenemos,
+          estado,
           etiquetas: ETIQUETAS.filter((x) => etiquetas.includes(x)),
           precio: precio === '' ? null : Number(precio),
           cantidad: cantidad.trim() || null,
@@ -88,7 +97,7 @@ export function HojaProducto({ producto, inicial, onGuardar, onEliminar, onCerra
             className="campo text-[1.0625rem] font-medium"
             value={nombre}
             onChange={(e) => setNombre(e.target.value)}
-            autoFocus={!producto}
+            data-autofocus={producto ? undefined : true}
             autoCapitalize="sentences"
             autoComplete="off"
             placeholder="Ej: Leche descremada"
@@ -118,11 +127,12 @@ export function HojaProducto({ producto, inicial, onGuardar, onEliminar, onCerra
                   <span className="tinte grid size-7 shrink-0 place-items-center rounded-lg" style={tono(meta.h)}>
                     <Icono size={15} aria-hidden="true" />
                   </span>
-                  <span className="min-w-0 leading-tight">{c === 'Refrigerados/Congelados' ? 'Refrigerados' : c}</span>
+                  <span className="min-w-0 leading-tight">{c}</span>
                 </label>
               )
             })}
           </div>
+          <p className="px-1 text-[0.8125rem] text-tinta-3">{META_CATEGORIA[categoria].descripcion}.</p>
         </fieldset>
 
         <div className="grid grid-cols-2 gap-3">
@@ -174,25 +184,28 @@ export function HojaProducto({ producto, inicial, onGuardar, onEliminar, onCerra
           </div>
         </fieldset>
 
-        <button
-          type="button"
-          role="switch"
-          aria-checked={tenemos}
-          onClick={() => setTenemos((t) => !t)}
-          className="flex min-h-16 items-center justify-between gap-4 rounded-2xl bg-superficie-2 px-4 py-3 text-left transition hover:bg-superficie-3"
-        >
-          <span>
-            <span className="block font-medium">Lo tenemos en casa</span>
-            <span className="block text-[0.8125rem] text-tinta-3">
-              {tenemos ? 'Aparece en «En casa».' : 'Aparece en «Por comprar».'}
-            </span>
-          </span>
-          <span className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${tenemos ? 'bg-acento' : 'bg-linea-fuerte'}`}>
-            <span
-              className={`absolute top-0.5 size-6 rounded-full bg-white shadow-sm transition-[left] ${tenemos ? 'left-[1.375rem]' : 'left-0.5'}`}
-            />
-          </span>
-        </button>
+        <fieldset className="flex flex-col gap-2">
+          <legend className="etiqueta-campo mb-2">¿Hay en casa?</legend>
+          <div className="grid grid-cols-3 gap-1 rounded-2xl bg-superficie-2 p-1">
+            {ESTADOS.map((e) => (
+              <label
+                key={e}
+                className="flex h-11 cursor-pointer items-center justify-center rounded-xl text-sm font-medium text-tinta-2 transition select-none hover:text-tinta has-checked:bg-superficie has-checked:text-tinta has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-acento"
+              >
+                <input
+                  type="radio"
+                  name="estado"
+                  value={e}
+                  checked={estado === e}
+                  onChange={() => setEstado(e)}
+                  className="sr-only"
+                />
+                {META_ESTADO[e].nombre}
+              </label>
+            ))}
+          </div>
+          <p className="px-1 text-[0.8125rem] text-tinta-3">{META_ESTADO[estado].detalle}</p>
+        </fieldset>
       </form>
 
       {confirmandoBorrado && producto && (

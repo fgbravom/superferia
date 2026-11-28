@@ -1,7 +1,9 @@
-import { CATEGORIAS, ETIQUETAS, type Categoria, type Etiqueta, type ProductoInput } from './tipos'
+import { categoriaDe, estadoDe, etiquetasDe } from './migracion'
+import type { ProductoInput } from './tipos'
 
 /**
  * Valida y normaliza el contenido de un JSON exportado (o escrito a mano).
+ * Acepta respaldos del modelo v1 (`tenemos`, categorías de Notion) y los convierte.
  * Conserva solo los campos conocidos; lanza Error con mensaje en español si algo no calza.
  */
 export function parsearImportacion(datos: unknown): ProductoInput[] {
@@ -14,9 +16,8 @@ export function parsearImportacion(datos: unknown): ProductoInput[] {
     const nombre = typeof o.nombre === 'string' ? o.nombre.trim() : ''
     if (!nombre) throw new Error(`${fila}: falta el nombre.`)
 
-    if (!CATEGORIAS.includes(o.categoria as Categoria)) {
-      throw new Error(`${fila} ("${nombre}"): categoría inválida.`)
-    }
+    const categoria = categoriaDe(nombre, o.categoria)
+    if (!categoria) throw new Error(`${fila} ("${nombre}"): categoría inválida.`)
 
     let precio: number | null = null
     if (o.precio !== null && o.precio !== undefined) {
@@ -31,18 +32,14 @@ export function parsearImportacion(datos: unknown): ProductoInput[] {
         ? null
         : String(o.cantidad).trim() || null
 
-    const etiquetas = Array.isArray(o.etiquetas)
-      ? ETIQUETAS.filter((e) => (o.etiquetas as unknown[]).includes(e))
-      : []
-
     // Solo se conservan fotos con URL pública: las `idb:` viven en el navegador que exportó.
     const imagen = typeof o.imagen === 'string' && /^https?:\/\//.test(o.imagen) ? o.imagen : null
 
     return {
       nombre,
-      categoria: o.categoria as Categoria,
-      tenemos: o.tenemos === true,
-      etiquetas: etiquetas as Etiqueta[],
+      categoria,
+      estado: estadoDe(o),
+      etiquetas: etiquetasDe(o.etiquetas),
       precio,
       cantidad,
       imagen,

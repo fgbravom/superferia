@@ -50,7 +50,7 @@ export function BarraLateral(p: PropsLateral) {
     <aside className="sticky top-0 hidden h-dvh flex-col border-r border-linea bg-superficie-2/50 lg:flex">
       <div className="flex items-center gap-3 px-6 pt-6 pb-5">
         <Marca />
-        <span className="text-lg font-semibold tracking-tight">Despensa</span>
+        <span className="text-lg font-semibold tracking-tight">SuperFeria</span>
       </div>
 
       <nav aria-label="Vistas" className="flex flex-col gap-0.5 px-3">
@@ -88,6 +88,7 @@ export function BarraLateral(p: PropsLateral) {
                 aria-pressed={activo}
                 onClick={() => p.onCategoria(activo ? null : c)}
                 className={itemLateral}
+                title={meta.descripcion}
               >
                 <span className="tinte grid size-6 place-items-center rounded-md" style={tono(meta.h)}>
                   <Icono size={14} aria-hidden="true" />

@@ -1,19 +1,6 @@
 import type { LucideIcon } from 'lucide-react'
-import {
-  BadgeDollarSign,
-  BatteryLow,
-  CalendarClock,
-  Carrot,
-  CookingPot,
-  Gift,
-  HandHeart,
-  Leaf,
-  ShowerHead,
-  Snowflake,
-  SprayCan,
-  Wheat,
-} from 'lucide-react'
-import type { Categoria, Etiqueta } from './tipos'
+import { Apple, CalendarClock, Croissant, Leaf, PawPrint, Scroll, ShowerHead, Snowflake, SprayCan } from 'lucide-react'
+import type { Categoria, Estado, Etiqueta } from './tipos'
 
 /**
  * Cada categoría y etiqueta define solo su tono OKLCH (`h`, 0–360). La clase `.tinte` de index.css
@@ -25,28 +12,29 @@ export interface MetaVisual {
   h: number
 }
 
-export const META_CATEGORIA: Record<Categoria, MetaVisual> = {
-  Alimentos: { icono: Wheat, h: 80 },
-  Aseo: { icono: SprayCan, h: 265 },
-  Cocina: { icono: CookingPot, h: 45 },
-  Condimentos: { icono: Leaf, h: 20 },
-  Extras: { icono: Gift, h: 305 },
-  Feria: { icono: Carrot, h: 140 },
-  Higiene: { icono: ShowerHead, h: 195 },
-  Personal: { icono: HandHeart, h: 345 },
-  'Refrigerados/Congelados': { icono: Snowflake, h: 230 },
+export const META_CATEGORIA: Record<Categoria, MetaVisual & { descripcion: string }> = {
+  Feria: { icono: Apple, h: 140, descripcion: 'Frutas y verduras' },
+  Despensa: { icono: Croissant, h: 80, descripcion: 'Abarrotes, desayuno, bebidas y colaciones' },
+  Condimentos: { icono: Leaf, h: 20, descripcion: 'Especias, salsas y aderezos' },
+  Refrigerados: { icono: Snowflake, h: 230, descripcion: 'Lácteos, carnes y congelados' },
+  Desechables: { icono: Scroll, h: 45, descripcion: 'Papeles, bolsas y envoltorios' },
+  Limpieza: { icono: SprayCan, h: 265, descripcion: 'Aseo de la casa y la ropa' },
+  'Cuidado personal': { icono: ShowerHead, h: 195, descripcion: 'Higiene, cosmética y bebé' },
+  Mascotas: { icono: PawPrint, h: 305, descripcion: 'Comida y cuidado de mascotas' },
 }
 
 export const META_ETIQUETA: Record<Etiqueta, MetaVisual> = {
-  'Queda poco': { icono: BatteryLow, h: 70 },
-  'Muy caro': { icono: BadgeDollarSign, h: 325 },
   Quincena: { icono: CalendarClock, h: 250 },
 }
 
-/** Nombre corto para chips y menús (la categoría larga no cabe en un chip de celular). */
-export function nombreCorto(categoria: Categoria): string {
-  return categoria === 'Refrigerados/Congelados' ? 'Refrigerados' : categoria
+export const META_ESTADO: Record<Estado, { nombre: string; detalle: string }> = {
+  hay: { nombre: 'Hay', detalle: 'Aparece en «En casa».' },
+  poco: { nombre: 'Queda poco', detalle: 'Aparece en «Por comprar», marcado como no urgente.' },
+  falta: { nombre: 'Falta', detalle: 'Aparece en «Por comprar».' },
 }
+
+/** Tono del aviso "Queda poco" (ámbar), compartido por la fila, la tarjeta y el formulario. */
+export const TONO_POCO = 70
 
 /** Estilo en línea con el tono, para usar junto a la clase `tinte`. */
 export function tono(h: number): React.CSSProperties {

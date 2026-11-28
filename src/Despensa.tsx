@@ -2,12 +2,23 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { CircleAlert, LoaderCircle, PartyPopper, SearchX, ShoppingBasket, House } from 'lucide-react'
 import type { Repositorio } from './data/repositorio'
 import { useProductos } from './data/useProductos'
-import { agruparPorCategoria, buscar, filtrarPorEtiqueta, filtrarPorVista, filtrarProductos, totalEstimado } from './domain/filtros'
-import { formatoCLP, textoCompartir } from './domain/formato'
-import { CATEGORIAS, ETIQUETAS, type Categoria, type Etiqueta, type Producto, type Vista } from './domain/tipos'
+import {
+  agruparPorCategoria,
+  buscar,
+  cumpleFiltros,
+  estaEnVista,
+  filtrarPorEtiqueta,
+  filtrarPorVista,
+  filtrarProductos,
+  totalEstimado,
+  vistaDe,
+} from './domain/filtros'
+import { formatoCLP, textoCompartir, textoProductos } from './domain/formato'
+import { CATEGORIAS, ETIQUETAS, type Categoria, type Estado, type Etiqueta, type Producto, type Vista } from './domain/tipos'
 import { Ajustes } from './ui/Ajustes'
 import type { CambioFoto } from './ui/CampoFoto'
 import { Encabezado } from './ui/Encabezado'
+import { FiltrosActivos } from './ui/FiltrosActivos'
 import { HojaProducto, type DatosProducto } from './ui/HojaProducto'
 import { ListaProductos } from './ui/ListaProductos'
 import { BarraLateral, NavInferior, VISTAS } from './ui/Navegacion'
@@ -25,10 +36,6 @@ type Edicion = { tipo: 'nuevo' } | { tipo: 'editar'; id: string }
 
 function contar<K extends string>(claves: readonly K[], fn: (k: K) => number): Record<K, number> {
   return Object.fromEntries(claves.map((k) => [k, fn(k)])) as Record<K, number>
-}
-
-function textoProductos(n: number) {
-  return `${n} ${n === 1 ? 'producto' : 'productos'}`
 }
 
 export function Despensa({ repo, email, onSalir }: Props) {
@@ -59,34 +66,64 @@ export function Despensa({ repo, email, onSalir }: Props) {
     return contar(ETIQUETAS, (e) => base.filter((p) => p.etiquetas.includes(e)).length)
   }, [enVista, categoria, busqueda])
 
-  const visibles = useMemo(
-    () => filtrarProductos(productos, { vista, categoria, etiqueta, busqueda }),
-    [productos, vista, categoria, etiqueta, busqueda],
-  )
+  const filtros = useMemo(() => ({ vista, categoria, etiqueta, busqueda }), [vista, categoria, etiqueta, busqueda])
+  const visibles = useMemo(() => filtrarProductos(productos, filtros), [productos, filtros])
   const grupos = useMemo(() => agruparPorCategoria(visibles), [visibles])
   const total = useMemo(() => totalEstimado(visibles), [visibles])
+  // Compartir manda siempre la lista completa por comprar: los filtros son para mirar, no para recortar la compra.
+  const porComprar = useMemo(() => filtrarPorVista(productos, 'por-comprar'), [productos])
+  const totalPorComprar = useMemo(() => totalEstimado(porComprar), [porComprar])
 
   const nombreVista = VISTAS.find((v) => v.vista === vista)!.nombre
-  const resumen =
-    vista === 'por-comprar'
-      ? `${textoProductos(visibles.length)} · ${formatoCLP(total)} estimado${hayFiltros ? ' (filtrado)' : ''}`
-      : `${textoProductos(visibles.length)}${hayFiltros ? ' (filtrado)' : ''}`
+  const pocos = visibles.filter((p) => p.estado === 'poco').length
+  const resumen = [
+    textoProductos(visibles.length),
+    vista === 'por-comprar' && pocos > 0 ? `${pocos} ${pocos === 1 ? 'queda' : 'quedan'} poco` : null,
+    vista === 'por-comprar' ? `${formatoCLP(total)} estimado` : null,
+  ]
+    .filter(Boolean)
+    .join(' · ')
+
+  const limpiarFiltros = useCallback(() => {
+    setCategoria(null)
+    setEtiqueta(null)
+    setBusqueda('')
+  }, [])
+
+  const cambiarVista = useCallback((v: Vista) => {
+    setVista(v)
+    window.scrollTo({ top: 0 })
+  }, [])
 
   const alternar = useCallback(
     (p: Producto) => {
-      const nuevo = !p.tenemos
-      void actualizar(p.id, { tenemos: nuevo })
-      // Si el producto sale de la vista actual, se ofrece deshacer.
-      const sale = (vista === 'por-comprar' && nuevo) || (vista === 'en-casa' && !nuevo)
-      if (sale) {
-        mostrar(nuevo ? `${p.nombre}: ya lo tenemos` : `${p.nombre}: vuelve a por comprar`, {
+      const anterior = p.estado
+      const nuevo: Estado = anterior === 'hay' ? 'falta' : 'hay'
+      void actualizar(p.id, { estado: nuevo })
+      // Si el producto sale de la vista actual, se ofrece deshacer (vuelve al estado exacto, incluido "queda poco").
+      if (!estaEnVista(nuevo, vista)) {
+        mostrar(nuevo === 'hay' ? `${p.nombre}: ya hay en casa` : `${p.nombre}: vuelve a por comprar`, {
           etiqueta: 'Deshacer',
-          onClick: () => void actualizar(p.id, { tenemos: !nuevo }),
+          onClick: () => void actualizar(p.id, { estado: anterior }),
         })
       }
     },
     [actualizar, mostrar, vista],
   )
+
+  /** Tras guardar, si el producto no calza con la vista o los filtros, se avisa en vez de dejar que desaparezca. */
+  const avisarSiQuedaOculto = (datos: DatosProducto) => {
+    if (cumpleFiltros(datos, filtros)) return
+    const otraVista = !estaEnVista(datos.estado, vista)
+    const destino = VISTAS.find((v) => v.vista === vistaDe(datos.estado))!.nombre
+    mostrar(otraVista ? `${datos.nombre} quedó en «${destino}»` : `${datos.nombre} no calza con los filtros`, {
+      etiqueta: 'Ver',
+      onClick: () => {
+        limpiarFiltros()
+        if (otraVista) cambiarVista(vistaDe(datos.estado))
+      },
+    })
+  }
 
   const editar = useCallback((p: Producto) => setEdicion({ tipo: 'editar', id: p.id }), [])
   const nuevo = useCallback(() => setEdicion({ tipo: 'nuevo' }), [])
@@ -123,6 +160,7 @@ export function Despensa({ repo, email, onSalir }: Props) {
     }
     if (anterior !== imagen) borrarFoto(anterior)
     setEdicion(null)
+    avisarSiQuedaOculto(datos)
   }
 
   const borrar = async () => {
@@ -133,7 +171,7 @@ export function Despensa({ repo, email, onSalir }: Props) {
   }
 
   const compartir = async () => {
-    const texto = textoCompartir(visibles)
+    const texto = textoCompartir(porComprar)
     if (typeof navigator.share === 'function' && matchMedia('(pointer: coarse)').matches) {
       try {
         await navigator.share({ title: 'Lista de compras', text: texto })
@@ -144,21 +182,10 @@ export function Despensa({ repo, email, onSalir }: Props) {
     }
     try {
       await navigator.clipboard.writeText(texto)
-      mostrar('Lista copiada: pégala en WhatsApp')
+      mostrar(`Lista copiada (${textoProductos(porComprar.length)}): pégala en WhatsApp`)
     } catch {
       mostrar('No se pudo copiar la lista')
     }
-  }
-
-  const limpiarFiltros = () => {
-    setCategoria(null)
-    setEtiqueta(null)
-    setBusqueda('')
-  }
-
-  const cambiarVista = (v: Vista) => {
-    setVista(v)
-    window.scrollTo({ top: 0 })
   }
 
   // Atajos de teclado (PC): / buscar, N nuevo, 1-2-3 vistas. Nunca mientras se escribe o hay un diálogo.
@@ -253,8 +280,10 @@ export function Despensa({ repo, email, onSalir }: Props) {
           busqueda={busqueda}
           categoria={categoria}
           etiqueta={etiqueta}
+          contadorCategoria={contadorCategoria}
+          contadorEtiqueta={contadorEtiqueta}
           disposicion={disposicion}
-          puedeCompartir={vista === 'por-comprar' && visibles.length > 0}
+          puedeCompartir={vista === 'por-comprar' && porComprar.length > 0}
           refBusqueda={refBusqueda}
           onBusqueda={setBusqueda}
           onCategoria={setCategoria}
@@ -270,6 +299,17 @@ export function Despensa({ repo, email, onSalir }: Props) {
             <h1 className="text-[1.75rem] leading-tight font-semibold tracking-tight">{nombreVista}</h1>
             <p className="mt-0.5 text-sm text-tinta-3 tabular-nums">{cargando ? ' ' : resumen}</p>
           </div>
+          {!cargando && (
+            <FiltrosActivos
+              categoria={categoria}
+              etiqueta={etiqueta}
+              busqueda={busqueda}
+              onCategoria={setCategoria}
+              onEtiqueta={setEtiqueta}
+              onBusqueda={setBusqueda}
+              onLimpiar={limpiarFiltros}
+            />
+          )}
           {contenido}
         </main>
       </div>
@@ -277,9 +317,9 @@ export function Despensa({ repo, email, onSalir }: Props) {
       <NavInferior
         vista={vista}
         contadorVista={contadorVista}
-        total={total}
-        cantidad={visibles.length}
-        mostrarResumen={vista === 'por-comprar' && !cargando && visibles.length > 0}
+        total={totalPorComprar}
+        cantidad={porComprar.length}
+        mostrarResumen={vista === 'por-comprar' && !cargando && porComprar.length > 0}
         onVista={cambiarVista}
         onCompartir={() => void compartir()}
         onAgregar={nuevo}
@@ -292,7 +332,8 @@ export function Despensa({ repo, email, onSalir }: Props) {
           // La clave reinicia el formulario al cambiar de producto.
           key={edicion.tipo === 'editar' ? edicion.id : 'nuevo'}
           producto={productoEnEdicion}
-          inicial={{ categoria: categoria ?? 'Alimentos', tenemos: vista === 'en-casa' }}
+          // Un producto nuevo hereda los filtros activos, para que aparezca donde se está mirando.
+          inicial={{ categoria: categoria ?? 'Despensa', estado: vista === 'en-casa' ? 'hay' : 'falta', etiquetas: etiqueta ? [etiqueta] : [] }}
           onGuardar={guardar}
           onEliminar={() => void borrar()}
           onCerrar={cerrarEdicion}

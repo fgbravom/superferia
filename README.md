@@ -1,14 +1,19 @@
-# Despensa
+# SuperFeria
 
 Versión web de la base de Notion **🛒 Super & Feria** (Casa & Familia): la lista de víveres de la casa,
-donde cada producto se marca como **"tenemos"** o **"por comprar"**. Está pensada para usarse desde el
+donde cada producto se marca como **hay**, **queda poco** o **falta**. Está pensada para usarse desde el
 celular, con una mano, en el súper o en la feria: botones grandes, búsqueda rápida y lista agrupada por
-categoría. Se puede instalar como app (PWA).
+pasillo, en el orden del recorrido de compra. Se puede instalar como app (PWA).
 
-- **Por comprar**: lo que falta, con total estimado y botón para compartir la lista por WhatsApp.
-- **En casa** y **Todos**: el resto de la despensa.
-- Filtros por categoría y etiqueta (Queda poco, Muy caro, Quincena) y buscador sin tildes.
-- Exportar e importar JSON, modo claro y oscuro.
+- **Por comprar**: lo que falta y lo que queda poco (marcado como no urgente), con total estimado y botón
+  para compartir la lista completa por WhatsApp.
+- **En casa**: lo que hay. **Todos**: la despensa entera.
+- Filtros por categoría y por la etiqueta Quincena, y buscador sin tildes que también mira la categoría.
+  Los filtros se mantienen al cambiar de vista y se ven (y se quitan) en la barra sobre la lista.
+- **Fotos de productos**: cámara o galería en el celular; elegir archivo, arrastrar o pegar (Ctrl+V) en el PC.
+  Se comprimen en el navegador (WebP, ~900 px) antes de guardarse.
+- Vista lista o cuadrícula, modo claro/oscuro/sistema, atajos de teclado en el PC (`/`, `N`, `1`–`3`).
+- Exportar e importar JSON.
 
 Más contexto del modelo y del alcance en [PLAN.md](PLAN.md).
 
@@ -36,8 +41,8 @@ La app elige el modo al arrancar:
 
 | Modo | Cuándo | Dónde viven los datos |
 |---|---|---|
-| **Local** | Faltan `VITE_SUPABASE_URL` o `VITE_SUPABASE_ANON_KEY` | `localStorage` del navegador (clave `despensa:v1`). En el primer uso se siembra con los 119 productos de Notion (`src/data/seed.json`). Sin login. |
-| **Supabase** | Existen las dos variables | Tabla `public.productos`, con login por correo y contraseña, lista blanca de correos (`miembros`) y sincronización en tiempo real entre dispositivos. |
+| **Local** | Faltan `VITE_SUPABASE_URL` o `VITE_SUPABASE_ANON_KEY` | `localStorage` del navegador (clave `despensa:v1`); las fotos, en IndexedDB (`despensa-imagenes`). En el primer uso se siembra con los 119 productos de Notion (`src/data/seed.json`). Sin login. |
+| **Supabase** | Existen las dos variables | Tabla `public.productos` y fotos en el bucket de Storage `productos`, con login por correo y contraseña, lista blanca de correos (`miembros`) y sincronización en tiempo real entre dispositivos. |
 
 En modo local los datos viven solo en ese dispositivo: conviene exportar una copia desde **Ajustes**.
 El modo activo se ve en **Ajustes** (ícono de engranaje).
@@ -72,7 +77,9 @@ docker exec supabase_db_despensa psql -U postgres -c "insert into public.miembro
 
 1. Crea un proyecto en [supabase.com](https://supabase.com) (por ejemplo, `despensa`).
 2. Aplica el esquema y la semilla, con cualquiera de estas dos vías:
-   - **SQL editor** del panel: pega y ejecuta `supabase/migrations/0001_init.sql` y luego `supabase/seed.sql`.
+   - **SQL editor** del panel: pega y ejecuta `supabase/migrations/0001_init.sql`, `supabase/migrations/0002_imagenes.sql`
+     (columna `imagen` y bucket de fotos), `supabase/migrations/0003_estado_y_categorias.sql` (estado y categorías
+     por pasillo) y luego `supabase/seed.sql`.
    - **CLI**: `npx supabase link --project-ref <ref>` y `npx supabase db push` (aplica las migraciones).
      La semilla (`supabase/seed.sql`) se ejecuta aparte en el SQL editor.
 3. Autoriza a las personas de la casa insertando sus correos **en minúscula** en `miembros`:
@@ -91,13 +98,15 @@ docker exec supabase_db_despensa psql -U postgres -c "insert into public.miembro
 
 5. Reinicia `npm run dev`. Aparece la pantalla de login: cada persona usa **Crear cuenta** la primera vez
    (según la configuración del proyecto, Supabase puede pedir confirmar el correo) y luego **Entrar**.
-   Si el correo no está en `miembros`, la app muestra "Tu correo no está autorizado para esta despensa".
+   Si el correo no está en `miembros`, la app muestra "Tu correo no está autorizado para usar SuperFeria".
 
 Notas:
 
 - El realtime requiere que `productos` esté en la publicación `supabase_realtime` (la migración ya lo hace).
 - Importar un JSON o restaurar la semilla en modo Supabase borra y vuelve a insertar los productos
   (no es una transacción única).
+- El bucket `productos` es de lectura pública (rutas UUID no adivinables); subir y borrar fotos exige ser miembro.
+- La copia JSON conserva las fotos con URL pública (Supabase); las del modo local viven solo en ese navegador.
 
 ## Despliegue en Vercel
 
@@ -113,9 +122,23 @@ src/
   domain/   tipos, categorías, filtros, formato CLP, texto para WhatsApp, validación de importación (con pruebas)
   data/     interfaz Repositorio, RepoLocal, RepoSupabase, hook useProductos (optimista), seed.json
   auth/     login, pantallas de acceso y hook useAuth (solo modo Supabase)
-  ui/       componentes: encabezado, filtros, lista, hojas inferiores, toast
+  ui/       componentes: encabezado, barra lateral y navegación inferior, lista/cuadrícula,
+            diálogos (<dialog> nativo), campo de foto, ajustes, toast, preferencias (tema, disposición)
+  index.css sistema de diseño: tokens OKLCH, tema claro/oscuro y utilidades (btn, campo, chip, tinte)
 supabase/   migración, semilla
 scripts/    generar-iconos.mjs (íconos de la PWA)
 ```
 
 Los íconos de la PWA se regeneran con `node scripts/generar-iconos.mjs`.
+
+## Sistema de diseño
+
+Tailwind 4 con tokens CSS en `src/index.css`. Los componentes usan solo nombres semánticos
+(`bg-fondo`, `bg-superficie`, `text-tinta-2`, `border-linea`, `bg-acento`…), nunca colores crudos de Tailwind,
+así el tema oscuro sale de redefinir las variables en `.dark`. Cada categoría y etiqueta define solo su tono
+OKLCH (`src/domain/categorias.ts`) y la utilidad `tinte` calcula fondo y texto según el tema.
+Tipografía: Geist (variable, servida localmente).
+
+Disposición: mobile first. Bajo `lg` (1024 px) hay buscador + chips de filtro arriba, navegación inferior y botón
+flotante; desde `lg`, barra lateral con vistas, categorías y etiquetas con conteo, y acciones en el encabezado.
+Las hojas son paneles inferiores en el celular y paneles laterales desde `md`.

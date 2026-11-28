@@ -1,5 +1,5 @@
-import { Check } from 'lucide-react'
-import { META_CATEGORIA, META_ETIQUETA, tono } from '../domain/categorias'
+import { BatteryLow, Check } from 'lucide-react'
+import { META_CATEGORIA, META_ETIQUETA, TONO_POCO, tono } from '../domain/categorias'
 import type { Categoria, Etiqueta } from '../domain/tipos'
 import { useUrlImagen } from '../data/imagenes'
 
@@ -59,7 +59,22 @@ export function ChipsEtiquetas({ etiquetas, compacto }: { etiquetas: Etiqueta[];
   )
 }
 
-/** Círculo de "lo tenemos". El área táctil la pone el botón que lo contiene. */
+/** Aviso ámbar de "Queda poco" (estado, no etiqueta: no se puede filtrar por él). */
+export function ChipPoco({ compacto }: { compacto?: boolean }) {
+  return (
+    <span
+      className={`tinte inline-flex items-center gap-1 rounded-md font-medium ${
+        compacto ? 'h-5 px-1.5 text-[0.6875rem]' : 'h-6 px-2 text-xs'
+      }`}
+      style={tono(TONO_POCO)}
+    >
+      <BatteryLow size={compacto ? 11 : 12} strokeWidth={2.25} aria-hidden="true" />
+      Queda poco
+    </span>
+  )
+}
+
+/** Círculo de "hay en casa". El área táctil la pone el botón que lo contiene. */
 export function MarcaTenemos({ activo }: { activo: boolean }) {
   return (
     <span

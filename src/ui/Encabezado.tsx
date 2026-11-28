@@ -1,6 +1,6 @@
 import type { Ref } from 'react'
 import { LayoutGrid, List, Plus, Search, Settings, Share2, X } from 'lucide-react'
-import { META_CATEGORIA, META_ETIQUETA, nombreCorto, tono } from '../domain/categorias'
+import { META_CATEGORIA, META_ETIQUETA, tono } from '../domain/categorias'
 import { CATEGORIAS, ETIQUETAS, type Categoria, type Disposicion, type Etiqueta } from '../domain/tipos'
 import { useAltoEncabezado } from './preferencias'
 
@@ -10,6 +10,8 @@ interface Props {
   busqueda: string
   categoria: Categoria | null
   etiqueta: Etiqueta | null
+  contadorCategoria: Record<Categoria, number>
+  contadorEtiqueta: Record<Etiqueta, number>
   disposicion: Disposicion
   puedeCompartir: boolean
   refBusqueda: Ref<HTMLInputElement>
@@ -142,8 +144,11 @@ function Buscador({ busqueda, onBusqueda, refBusqueda }: Props) {
   )
 }
 
-/** Chips de filtro (solo hasta lg: en escritorio están en la barra lateral). */
-function FiltrosChips({ categoria, etiqueta, onCategoria, onEtiqueta }: Props) {
+/**
+ * Chips de filtro (solo hasta lg: en escritorio están en la barra lateral). Cada chip muestra
+ * cuántos productos quedarían al elegirlo; los que no tienen ninguno se atenúan.
+ */
+function FiltrosChips({ categoria, etiqueta, contadorCategoria, contadorEtiqueta, onCategoria, onEtiqueta }: Props) {
   return (
     <div
       className="sin-scroll flex items-center gap-2 overflow-x-auto px-4 pb-3 md:flex-wrap md:px-6 lg:hidden"
@@ -154,10 +159,18 @@ function FiltrosChips({ categoria, etiqueta, onCategoria, onEtiqueta }: Props) {
         const meta = META_CATEGORIA[c]
         const Icono = meta.icono
         const activo = c === categoria
+        const n = contadorCategoria[c]
         return (
-          <button key={c} type="button" aria-pressed={activo} onClick={() => onCategoria(activo ? null : c)} className="chip">
+          <button
+            key={c}
+            type="button"
+            aria-pressed={activo}
+            onClick={() => onCategoria(activo ? null : c)}
+            className={`chip ${n === 0 && !activo ? 'opacity-50' : ''}`}
+          >
             <Icono size={15} aria-hidden="true" className={activo ? '' : 'tinte-texto'} style={tono(meta.h)} />
-            {nombreCorto(c)}
+            {c}
+            <span className="text-xs tabular-nums opacity-70">{n}</span>
           </button>
         )
       })}
@@ -166,10 +179,18 @@ function FiltrosChips({ categoria, etiqueta, onCategoria, onEtiqueta }: Props) {
         const meta = META_ETIQUETA[e]
         const Icono = meta.icono
         const activo = e === etiqueta
+        const n = contadorEtiqueta[e]
         return (
-          <button key={e} type="button" aria-pressed={activo} onClick={() => onEtiqueta(activo ? null : e)} className="chip">
+          <button
+            key={e}
+            type="button"
+            aria-pressed={activo}
+            onClick={() => onEtiqueta(activo ? null : e)}
+            className={`chip ${n === 0 && !activo ? 'opacity-50' : ''}`}
+          >
             <Icono size={15} aria-hidden="true" className={activo ? '' : 'tinte-texto'} style={tono(meta.h)} />
             {e}
+            <span className="text-xs tabular-nums opacity-70">{n}</span>
           </button>
         )
       })}

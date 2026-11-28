@@ -5,9 +5,9 @@ import type { ProductoInput } from '../domain/tipos'
 
 const nuevo: ProductoInput = {
   nombre: 'Café',
-  categoria: 'Alimentos',
-  tenemos: false,
-  etiquetas: ['Queda poco'],
+  categoria: 'Despensa',
+  estado: 'falta',
+  etiquetas: ['Quincena'],
   precio: 5000,
   cantidad: '1',
   imagen: null,
@@ -40,11 +40,11 @@ describe('RepoLocal', () => {
     expect(creado.id).toBeTruthy()
     expect(await repo.list()).toEqual([creado])
 
-    const act = await repo.update(creado.id, { tenemos: true, precio: null })
-    expect(act.tenemos).toBe(true)
+    const act = await repo.update(creado.id, { estado: 'hay', precio: null })
+    expect(act.estado).toBe('hay')
     expect(act.precio).toBeNull()
     expect(act.nombre).toBe('Café')
-    expect((await repo.list())[0].tenemos).toBe(true)
+    expect((await repo.list())[0].estado).toBe('hay')
 
     await repo.remove(creado.id)
     expect(await repo.list()).toEqual([])
@@ -52,7 +52,7 @@ describe('RepoLocal', () => {
 
   it('actualizar un id inexistente falla', async () => {
     const repo = new RepoLocal(localStorage, [])
-    await expect(repo.update('no-existe', { tenemos: true })).rejects.toThrow()
+    await expect(repo.update('no-existe', { estado: 'hay' })).rejects.toThrow()
   })
 
   it('persiste entre instancias', async () => {
@@ -71,6 +71,21 @@ describe('RepoLocal', () => {
     const lista = await repo.list()
     expect(lista.map((p) => p.nombre)).toEqual(['Té', 'Azúcar'])
     expect(new Set(lista.map((p) => p.id)).size).toBe(2)
+  })
+
+  it('convierte una vez los datos guardados con el modelo v1 y conserva ids', async () => {
+    const v1 = [
+      { id: 'a', nombre: 'Paltas', categoria: 'Alimentos', tenemos: true, etiquetas: [], precio: null, cantidad: null, created_at: 'x', updated_at: 'x' },
+      { id: 'b', nombre: 'Cloro', categoria: 'Aseo', tenemos: true, etiquetas: ['Queda poco', 'Muy caro', 'Quincena'], precio: 900, cantidad: null, created_at: 'x', updated_at: 'x' },
+    ]
+    localStorage.setItem(CLAVE_LOCAL, JSON.stringify(v1))
+    const lista = await new RepoLocal(localStorage, []).list()
+    expect(lista).toEqual([
+      { id: 'a', nombre: 'Paltas', categoria: 'Feria', estado: 'hay', etiquetas: [], precio: null, cantidad: null, imagen: null, created_at: 'x', updated_at: 'x' },
+      { id: 'b', nombre: 'Cloro', categoria: 'Limpieza', estado: 'poco', etiquetas: ['Quincena'], precio: 900, cantidad: null, imagen: null, created_at: 'x', updated_at: 'x' },
+    ])
+    // Quedó reescrito en el formato nuevo.
+    expect(JSON.parse(localStorage.getItem(CLAVE_LOCAL)!)).toEqual(lista)
   })
 
   it('subscribe reacciona al evento storage de la misma clave y se puede cancelar', () => {
