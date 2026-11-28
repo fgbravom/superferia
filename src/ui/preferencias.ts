@@ -65,6 +65,18 @@ export function useDisposicion() {
   return { disposicion, setDisposicion }
 }
 
+const CLAVE_GUIA = 'despensa:guia-vista'
+
+/** ¿Ya se vio la guía de primeros pasos en este navegador? Se muestra sola solo la primera vez. */
+export function useGuiaVista() {
+  const [vista, setVista] = useState(() => leer(CLAVE_GUIA) === '1')
+  const marcarVista = useCallback(() => {
+    escribir(CLAVE_GUIA, '1')
+    setVista(true)
+  }, [])
+  return { guiaVista: vista, marcarGuiaVista: marcarVista }
+}
+
 /**
  * Publica la altura del elemento en la variable CSS `--alto-encabezado`, para que los títulos de
  * categoría queden pegados justo debajo del encabezado (cuya altura cambia según el ancho).

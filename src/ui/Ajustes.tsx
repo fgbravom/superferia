@@ -1,5 +1,5 @@
 import { useRef, useState, type ReactNode } from 'react'
-import { Cloud, Download, HardDrive, LogOut, Monitor, Moon, RotateCcw, Sun, Upload, Users } from 'lucide-react'
+import { Cloud, Download, HardDrive, LifeBuoy, LogOut, Monitor, Moon, RotateCcw, Sun, Upload, Users } from 'lucide-react'
 import type { ModoDatos } from '../data/repositorio'
 import { SEMILLA } from '../data/semilla'
 import { parsearImportacion } from '../domain/importar'
@@ -18,6 +18,8 @@ interface Props {
   onSalir?: () => void
   onCerrar: () => void
   avisar: (mensaje: string) => void
+  /** Vuelve a abrir la guía de primeros pasos. */
+  onGuia: () => void
   /** Workspace activo (solo con cuenta): importar y restaurar afectan solo a este. */
   workspace?: { nombre: string; rol: RolWorkspace; onAdministrar: () => void }
 }
@@ -30,7 +32,7 @@ const TEMAS: { valor: Tema; nombre: string; icono: typeof Sun }[] = [
   { valor: 'oscuro', nombre: 'Oscuro', icono: Moon },
 ]
 
-export function Ajustes({ modo, email, productos, tema, onTema, onReemplazar, onSalir, onCerrar, avisar, workspace }: Props) {
+export function Ajustes({ modo, email, productos, tema, onTema, onReemplazar, onSalir, onCerrar, avisar, onGuia, workspace }: Props) {
   const archivo = useRef<HTMLInputElement>(null)
   const [pendiente, setPendiente] = useState<Pendiente | null>(null)
   const conFoto = productos.filter((p) => p.imagen !== null).length
@@ -145,6 +147,14 @@ export function Ajustes({ modo, email, productos, tema, onTema, onReemplazar, on
               e.target.value = '' // permite volver a elegir el mismo archivo
             }}
           />
+        </Seccion>
+
+        <Seccion titulo="Ayuda">
+          <div className="overflow-hidden rounded-2xl border border-linea">
+            <Fila icono={<LifeBuoy size={18} />} onClick={onGuia} detalle="Cómo marcar, filtrar y compartir la lista">
+              Ver primeros pasos
+            </Fila>
+          </div>
         </Seccion>
 
         {modo === 'supabase' && onSalir && (

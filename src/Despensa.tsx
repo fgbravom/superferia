@@ -21,11 +21,12 @@ import type { CambioFoto } from './ui/CampoFoto'
 import { Encabezado } from './ui/Encabezado'
 import { DialogoNuevoWorkspace } from './ui/FormCrearWorkspace'
 import { FiltrosActivos } from './ui/FiltrosActivos'
+import { GuiaPrimerosPasos } from './ui/GuiaPrimerosPasos'
 import { HojaWorkspace } from './ui/HojaWorkspace'
 import { HojaProducto, type DatosProducto } from './ui/HojaProducto'
 import { ListaProductos } from './ui/ListaProductos'
 import { BarraLateral, NavInferior, VISTAS } from './ui/Navegacion'
-import { escribiendo, useDisposicion, useTema } from './ui/preferencias'
+import { escribiendo, useDisposicion, useGuiaVista, useTema } from './ui/preferencias'
 import { MenuWorkspace, SelectorWorkspace } from './ui/SelectorWorkspace'
 import type { ContextoWorkspaces } from './ui/tiposWorkspaces'
 import { Toast } from './ui/Toast'
@@ -50,6 +51,10 @@ export function Despensa({ repo, email, onSalir, workspaces: ws }: Props) {
   const { productos, cargando, errorCarga, crear, actualizar, eliminar, reemplazar, recargar } = useProductos(repo, mostrar)
   const { tema, setTema } = useTema()
   const { disposicion, setDisposicion } = useDisposicion()
+  const { guiaVista, marcarGuiaVista } = useGuiaVista()
+  // La guía se abre sola la primera vez (cuando la lista ya cargó) y luego desde Ajustes.
+  const [guiaPedida, setGuiaPedida] = useState(false)
+  const guiaAbierta = guiaPedida || (!guiaVista && !cargando && !errorCarga)
 
   const [vista, setVista] = useState<Vista>('por-comprar')
   const [categoria, setCategoria] = useState<Categoria | null>(null)
@@ -138,6 +143,10 @@ export function Despensa({ repo, email, onSalir, workspaces: ws }: Props) {
   const cerrarEdicion = useCallback(() => setEdicion(null), [])
   const cerrarAjustes = useCallback(() => setAjustesAbiertos(false), [])
   const cerrarPanelWorkspace = useCallback(() => setPanelWorkspace(null), [])
+  const cerrarGuia = useCallback(() => {
+    setGuiaPedida(false)
+    marcarGuiaVista()
+  }, [marcarGuiaVista])
 
   const productoEnEdicion = edicion?.tipo === 'editar' ? (productos.find((p) => p.id === edicion.id) ?? null) : null
 
@@ -387,6 +396,10 @@ export function Despensa({ repo, email, onSalir, workspaces: ws }: Props) {
           onSalir={onSalir}
           onCerrar={cerrarAjustes}
           avisar={mostrar}
+          onGuia={() => {
+            setAjustesAbiertos(false)
+            setGuiaPedida(true)
+          }}
           workspace={
             ws && {
               nombre: ws.activo.nombre,
@@ -399,6 +412,8 @@ export function Despensa({ repo, email, onSalir, workspaces: ws }: Props) {
           }
         />
       )}
+
+      {guiaAbierta && <GuiaPrimerosPasos conWorkspace={ws !== undefined} onCerrar={cerrarGuia} />}
 
       {ws && panelWorkspace === 'menu' && (
         <MenuWorkspace
