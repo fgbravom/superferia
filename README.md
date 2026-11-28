@@ -16,6 +16,8 @@ pasillo, en el orden del recorrido de compra. Se puede instalar como app (PWA).
   (`public/productos/`, créditos en `public/productos/CREDITOS.md`). Se pueden cambiar o quitar como cualquier foto.
 - Vista lista o cuadrícula, modo claro/oscuro/sistema, atajos de teclado en el PC (`/`, `N`, `1`–`3`).
 - Exportar e importar JSON.
+- **Primeros pasos**: una guía corta (marcar, vistas, editar, filtrar, compartir) que aparece la primera vez que se
+  abre la lista y se puede volver a ver desde **Ajustes → Ayuda**. Lo recuerda por navegador (`despensa:guia-vista`).
 
 Más contexto del modelo y del alcance en [PLAN.md](PLAN.md).
 
