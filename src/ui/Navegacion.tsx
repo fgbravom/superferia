@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { Cloud, HardDrive, House, Layers, Plus, Settings, Share2, ShoppingBasket, type LucideIcon } from 'lucide-react'
 import type { ModoDatos } from '../data/repositorio'
 import { META_CATEGORIA, META_ETIQUETA, tono } from '../domain/categorias'
@@ -40,6 +41,8 @@ interface PropsLateral {
   onCategoria: (c: Categoria | null) => void
   onEtiqueta: (e: Etiqueta | null) => void
   onAjustes: () => void
+  /** Selector de workspace (solo con cuenta): va arriba de las vistas. */
+  selector?: ReactNode
 }
 
 const itemLateral =
@@ -52,6 +55,8 @@ export function BarraLateral(p: PropsLateral) {
         <Marca />
         <span className="text-lg font-semibold tracking-tight">SuperFeria</span>
       </div>
+
+      {p.selector && <div className="px-3 pb-3">{p.selector}</div>}
 
       <nav aria-label="Vistas" className="flex flex-col gap-0.5 px-3">
         {VISTAS.map(({ vista, nombre, icono: Icono }) => (

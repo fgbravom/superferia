@@ -185,6 +185,12 @@ describe('parsearImportacion', () => {
     expect(r[1]).toEqual({ nombre: 'Sal', categoria: 'Condimentos', estado: 'falta', etiquetas: [], precio: null, cantidad: null, imagen: null })
   })
 
+  it('descarta workspace_id del JSON exportado', () => {
+    const r = parsearImportacion([{ id: 'x', workspace_id: 'ws-1', nombre: 'Pan', categoria: 'Despensa' }])
+    expect(r[0]).not.toHaveProperty('workspace_id')
+    expect(r[0]).not.toHaveProperty('id')
+  })
+
   it('acepta respaldos del modelo v1', () => {
     const r = parsearImportacion([
       { nombre: 'Mayo', categoria: 'Extras', tenemos: true, etiquetas: ['Muy caro'] },

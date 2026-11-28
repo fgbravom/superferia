@@ -16,13 +16,18 @@ import {
 import { formatoCLP, textoCompartir, textoProductos } from './domain/formato'
 import { CATEGORIAS, ETIQUETAS, type Categoria, type Estado, type Etiqueta, type Producto, type Vista } from './domain/tipos'
 import { Ajustes } from './ui/Ajustes'
+import { AvisoInvitaciones } from './ui/AvisoInvitaciones'
 import type { CambioFoto } from './ui/CampoFoto'
 import { Encabezado } from './ui/Encabezado'
+import { DialogoNuevoWorkspace } from './ui/FormCrearWorkspace'
 import { FiltrosActivos } from './ui/FiltrosActivos'
+import { HojaWorkspace } from './ui/HojaWorkspace'
 import { HojaProducto, type DatosProducto } from './ui/HojaProducto'
 import { ListaProductos } from './ui/ListaProductos'
 import { BarraLateral, NavInferior, VISTAS } from './ui/Navegacion'
 import { escribiendo, useDisposicion, useTema } from './ui/preferencias'
+import { MenuWorkspace, SelectorWorkspace } from './ui/SelectorWorkspace'
+import type { ContextoWorkspaces } from './ui/tiposWorkspaces'
 import { Toast } from './ui/Toast'
 import { useToast } from './ui/useToast'
 
@@ -30,6 +35,8 @@ interface Props {
   repo: Repositorio
   email?: string
   onSalir?: () => void
+  /** Selector, aviso de invitaciones y hoja del workspace. Ausente en modo local: sin selector. */
+  workspaces?: ContextoWorkspaces
 }
 
 type Edicion = { tipo: 'nuevo' } | { tipo: 'editar'; id: string }
@@ -38,7 +45,7 @@ function contar<K extends string>(claves: readonly K[], fn: (k: K) => number): R
   return Object.fromEntries(claves.map((k) => [k, fn(k)])) as Record<K, number>
 }
 
-export function Despensa({ repo, email, onSalir }: Props) {
+export function Despensa({ repo, email, onSalir, workspaces: ws }: Props) {
   const { toast, mostrar, cerrar } = useToast()
   const { productos, cargando, errorCarga, crear, actualizar, eliminar, reemplazar, recargar } = useProductos(repo, mostrar)
   const { tema, setTema } = useTema()
@@ -50,6 +57,7 @@ export function Despensa({ repo, email, onSalir }: Props) {
   const [busqueda, setBusqueda] = useState('')
   const [edicion, setEdicion] = useState<Edicion | null>(null)
   const [ajustesAbiertos, setAjustesAbiertos] = useState(false)
+  const [panelWorkspace, setPanelWorkspace] = useState<'menu' | 'nuevo' | 'hoja' | null>(null)
   const refBusqueda = useRef<HTMLInputElement>(null)
 
   const hayFiltros = categoria !== null || etiqueta !== null || busqueda.trim() !== ''
@@ -129,6 +137,7 @@ export function Despensa({ repo, email, onSalir }: Props) {
   const nuevo = useCallback(() => setEdicion({ tipo: 'nuevo' }), [])
   const cerrarEdicion = useCallback(() => setEdicion(null), [])
   const cerrarAjustes = useCallback(() => setAjustesAbiertos(false), [])
+  const cerrarPanelWorkspace = useCallback(() => setPanelWorkspace(null), [])
 
   const productoEnEdicion = edicion?.tipo === 'editar' ? (productos.find((p) => p.id === edicion.id) ?? null) : null
 
@@ -215,6 +224,16 @@ export function Despensa({ repo, email, onSalir }: Props) {
     return () => window.removeEventListener('keydown', alTeclear)
   }, [])
 
+  const selector = (variante: 'bloque' | 'pildora') =>
+    ws && (
+      <SelectorWorkspace
+        nombre={ws.activo.nombre}
+        pendientes={ws.invitaciones.length}
+        variante={variante}
+        onAbrir={() => setPanelWorkspace('menu')}
+      />
+    )
+
   let contenido: ReactNode
   if (cargando) {
     contenido = <Vacio icono={<LoaderCircle className="animate-spin" />} titulo="Cargando la despensa…" />
@@ -271,6 +290,7 @@ export function Despensa({ repo, email, onSalir }: Props) {
         onCategoria={setCategoria}
         onEtiqueta={setEtiqueta}
         onAjustes={() => setAjustesAbiertos(true)}
+        selector={selector('bloque')}
       />
 
       <div className="min-w-0">
@@ -292,6 +312,7 @@ export function Despensa({ repo, email, onSalir }: Props) {
           onCompartir={() => void compartir()}
           onAgregar={nuevo}
           onAjustes={() => setAjustesAbiertos(true)}
+          selector={selector('pildora')}
         />
 
         <main className="mx-auto max-w-[110rem] px-4 pt-4 pb-[calc(10.5rem+env(safe-area-inset-bottom))] md:px-6 lg:px-10 lg:pt-6 lg:pb-16">
@@ -299,6 +320,7 @@ export function Despensa({ repo, email, onSalir }: Props) {
             <h1 className="text-[1.75rem] leading-tight font-semibold tracking-tight">{nombreVista}</h1>
             <p className="mt-0.5 text-sm text-tinta-3 tabular-nums">{cargando ? ' ' : resumen}</p>
           </div>
+          {ws && <AvisoInvitaciones invitaciones={ws.invitaciones} onAceptar={ws.onAceptar} onRechazar={ws.onRechazar} />}
           {!cargando && (
             <FiltrosActivos
               categoria={categoria}
@@ -351,6 +373,46 @@ export function Despensa({ repo, email, onSalir }: Props) {
           onReemplazar={reemplazar}
           onSalir={onSalir}
           onCerrar={cerrarAjustes}
+          avisar={mostrar}
+          workspace={
+            ws && {
+              nombre: ws.activo.nombre,
+              rol: ws.activo.rol,
+              onAdministrar: () => {
+                setAjustesAbiertos(false)
+                setPanelWorkspace('hoja')
+              },
+            }
+          }
+        />
+      )}
+
+      {ws && panelWorkspace === 'menu' && (
+        <MenuWorkspace
+          workspaces={ws.workspaces}
+          activoId={ws.activo.id}
+          pendientes={ws.invitaciones.length}
+          onActivar={(id) => {
+            setPanelWorkspace(null)
+            ws.onActivar(id)
+          }}
+          onAdministrar={() => setPanelWorkspace('hoja')}
+          onNuevo={() => setPanelWorkspace('nuevo')}
+          onCerrar={cerrarPanelWorkspace}
+        />
+      )}
+
+      {ws && panelWorkspace === 'nuevo' && <DialogoNuevoWorkspace onCrear={ws.onCrear} onCerrar={cerrarPanelWorkspace} />}
+
+      {ws && panelWorkspace === 'hoja' && (
+        <HojaWorkspace
+          workspace={ws.activo}
+          userId={ws.userId}
+          repo={ws.repo}
+          onRenombrar={ws.onRenombrar}
+          onEliminar={ws.onEliminar}
+          onSalir={ws.onSalir}
+          onCerrar={cerrarPanelWorkspace}
           avisar={mostrar}
         />
       )}

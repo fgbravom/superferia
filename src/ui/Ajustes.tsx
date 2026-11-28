@@ -1,8 +1,9 @@
 import { useRef, useState, type ReactNode } from 'react'
-import { Cloud, Download, HardDrive, LogOut, Monitor, Moon, RotateCcw, Sun, Upload } from 'lucide-react'
+import { Cloud, Download, HardDrive, LogOut, Monitor, Moon, RotateCcw, Sun, Upload, Users } from 'lucide-react'
 import type { ModoDatos } from '../data/repositorio'
 import { SEMILLA } from '../data/semilla'
 import { parsearImportacion } from '../domain/importar'
+import type { RolWorkspace } from '../domain/workspaces'
 import type { Producto, ProductoInput } from '../domain/tipos'
 import { Confirmar, Dialogo } from './Dialogo'
 import type { Tema } from './preferencias'
@@ -17,6 +18,8 @@ interface Props {
   onSalir?: () => void
   onCerrar: () => void
   avisar: (mensaje: string) => void
+  /** Workspace activo (solo con cuenta): importar y restaurar afectan solo a este. */
+  workspace?: { nombre: string; rol: RolWorkspace; onAdministrar: () => void }
 }
 
 type Pendiente = { tipo: 'importar'; productos: ProductoInput[] } | { tipo: 'semilla' }
@@ -27,10 +30,14 @@ const TEMAS: { valor: Tema; nombre: string; icono: typeof Sun }[] = [
   { valor: 'oscuro', nombre: 'Oscuro', icono: Moon },
 ]
 
-export function Ajustes({ modo, email, productos, tema, onTema, onReemplazar, onSalir, onCerrar, avisar }: Props) {
+export function Ajustes({ modo, email, productos, tema, onTema, onReemplazar, onSalir, onCerrar, avisar, workspace }: Props) {
   const archivo = useRef<HTMLInputElement>(null)
   const [pendiente, setPendiente] = useState<Pendiente | null>(null)
   const conFoto = productos.filter((p) => p.imagen !== null).length
+  const delWorkspace = workspace ? ` de «${workspace.nombre}»` : ''
+  // Importar reemplaza toda la lista del workspace: solo su dueño. En modo local no hay workspace y siempre se puede.
+  const puedeImportar = !workspace || workspace.rol === 'dueno'
+  const solo = workspace ? ' Tus otros workspaces no cambian.' : ''
 
   const exportar = () => {
     const blob = new Blob([JSON.stringify(productos, null, 2)], { type: 'application/json' })
@@ -83,6 +90,16 @@ export function Ajustes({ modo, email, productos, tema, onTema, onReemplazar, on
           </div>
         </Seccion>
 
+        {workspace && (
+          <Seccion titulo="Workspace">
+            <div className="overflow-hidden rounded-2xl border border-linea">
+              <Fila icono={<Users size={18} />} onClick={workspace.onAdministrar} detalle="Miembros, invitaciones y nombre">
+                Administrar «{workspace.nombre}»
+              </Fila>
+            </div>
+          </Seccion>
+        )}
+
         <Seccion titulo="Datos">
           <div className="flex items-start gap-3 rounded-2xl bg-superficie-2 p-4">
             <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-superficie text-tinta-2">
@@ -93,18 +110,20 @@ export function Ajustes({ modo, email, productos, tema, onTema, onReemplazar, on
               <p className="mt-1 leading-relaxed text-tinta-2">
                 {modo === 'local'
                   ? 'Los productos y sus fotos viven solo en este navegador. Exporta una copia de vez en cuando.'
-                  : `Los cambios llegan al instante a todos los dispositivos de la casa${email ? ` · ${email}` : ''}.`}
+                  : `Los cambios llegan al instante a todos los dispositivos${workspace ? ` que usan «${workspace.nombre}»` : ' de la casa'}${email ? ` · ${email}` : ''}.`}
               </p>
             </div>
           </div>
 
           <div className="mt-3 flex flex-col overflow-hidden rounded-2xl border border-linea">
-            <Fila icono={<Download size={18} />} onClick={exportar} detalle={`${productos.length} productos en JSON`}>
+            <Fila icono={<Download size={18} />} onClick={exportar} detalle={`${productos.length} productos${delWorkspace} en JSON`}>
               Exportar copia
             </Fila>
-            <Fila icono={<Upload size={18} />} onClick={() => archivo.current?.click()} detalle="Reemplaza la lista actual">
-              Importar copia
-            </Fila>
+            {puedeImportar && (
+              <Fila icono={<Upload size={18} />} onClick={() => archivo.current?.click()} detalle={workspace ? `Reemplaza solo la lista de «${workspace.nombre}»` : 'Reemplaza la lista actual'}>
+                Importar copia
+              </Fila>
+            )}
             {modo === 'local' && (
               <Fila icono={<RotateCcw size={18} />} onClick={() => setPendiente({ tipo: 'semilla' })} detalle="Los 119 productos de Notion">
                 Restaurar la lista original
@@ -159,8 +178,8 @@ export function Ajustes({ modo, email, productos, tema, onTema, onReemplazar, on
           titulo={pendiente.tipo === 'importar' ? '¿Importar y reemplazar todo?' : '¿Restaurar la lista original?'}
           mensaje={
             pendiente.tipo === 'importar'
-              ? `Se reemplazarán los ${productos.length} productos actuales por los ${pendiente.productos.length} del archivo.`
-              : `Se reemplazarán los ${productos.length} productos actuales por los ${SEMILLA.length} originales de Notion.`
+              ? `Se reemplazarán los ${productos.length} productos actuales${delWorkspace} por los ${pendiente.productos.length} del archivo.${solo}`
+              : `Se reemplazarán los ${productos.length} productos actuales${delWorkspace} por los ${SEMILLA.length} originales de Notion.${solo}`
           }
           confirmarTexto={pendiente.tipo === 'importar' ? 'Importar' : 'Restaurar'}
           peligro

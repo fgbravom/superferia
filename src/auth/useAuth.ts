@@ -4,12 +4,7 @@ import type { Session, SupabaseClient } from '@supabase/supabase-js'
 export type EstadoAuth =
   | { tipo: 'cargando' }
   | { tipo: 'sin-sesion' }
-  | { tipo: 'verificando' }
-  | { tipo: 'no-autorizado'; email: string }
-  | { tipo: 'error'; mensaje: string }
-  | { tipo: 'autorizado'; email: string }
-
-type Miembro = 'si' | 'no' | { error: string }
+  | { tipo: 'autorizado'; email: string; userId: string }
 
 function traducir(mensaje: string): string {
   if (/invalid login credentials/i.test(mensaje)) return 'Correo o contraseña incorrectos.'
@@ -22,8 +17,6 @@ function traducir(mensaje: string): string {
 export function useAuth(cliente: SupabaseClient) {
   // undefined = aún no se sabe si hay sesión guardada.
   const [session, setSession] = useState<Session | null | undefined>(undefined)
-  // Resultado de la consulta a `miembros`, atado al correo consultado para no reusarlo con otra cuenta.
-  const [consulta, setConsulta] = useState<{ email: string; miembro: Miembro } | null>(null)
 
   useEffect(() => {
     void cliente.auth.getSession().then(({ data }) => setSession(data.session))
@@ -33,23 +26,6 @@ export function useAuth(cliente: SupabaseClient) {
   }, [cliente])
 
   const email = session?.user.email?.toLowerCase() ?? null
-
-  useEffect(() => {
-    if (!email) return
-    let vigente = true
-    void cliente
-      .from('miembros')
-      .select('email')
-      .eq('email', email)
-      .maybeSingle()
-      .then(({ data, error }) => {
-        if (!vigente) return
-        setConsulta({ email, miembro: error ? { error: error.message } : data ? 'si' : 'no' })
-      })
-    return () => {
-      vigente = false
-    }
-  }, [cliente, email])
 
   const entrar = useCallback(
     async (correo: string, clave: string): Promise<string | null> => {
@@ -78,14 +54,11 @@ export function useAuth(cliente: SupabaseClient) {
     await cliente.auth.signOut()
   }, [cliente])
 
-  const miembro = consulta && consulta.email === email ? consulta.miembro : 'verificando'
+  // El acceso lo da la pertenencia a un workspace, no la sesión: eso lo resuelve useWorkspaces.
   let estado: EstadoAuth
   if (session === undefined) estado = { tipo: 'cargando' }
   else if (!session || !email) estado = { tipo: 'sin-sesion' }
-  else if (miembro === 'verificando') estado = { tipo: 'verificando' }
-  else if (miembro === 'si') estado = { tipo: 'autorizado', email }
-  else if (miembro === 'no') estado = { tipo: 'no-autorizado', email }
-  else estado = { tipo: 'error', mensaje: miembro.error }
+  else estado = { tipo: 'autorizado', email, userId: session.user.id }
 
   return { estado, entrar, registrar, salir }
 }
