@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="es-CL">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+    <meta name="theme-color" content="#f8f6f1" />
+    <meta name="description" content="Lista de víveres de la casa: qué tenemos y qué hay que comprar." />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <title>Despensa</title>
+    <script>
+      // Aplica el tema antes de pintar, para no parpadear en claro al abrir en oscuro.
+      try {
+        var t = localStorage.getItem('despensa:tema')
+        var oscuro = t === 'oscuro' || (t !== 'claro' && matchMedia('(prefers-color-scheme: dark)').matches)
+        if (oscuro) document.documentElement.classList.add('dark')
+        document.querySelector('meta[name=theme-color]').content = oscuro ? '#151410' : '#f8f6f1'
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,331 @@
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { CircleAlert, LoaderCircle, PartyPopper, SearchX, ShoppingBasket, House } from 'lucide-react'
+import type { Repositorio } from './data/repositorio'
+import { useProductos } from './data/useProductos'
+import { agruparPorCategoria, buscar, filtrarPorEtiqueta, filtrarPorVista, filtrarProductos, totalEstimado } from './domain/filtros'
+import { formatoCLP, textoCompartir } from './domain/formato'
+import { CATEGORIAS, ETIQUETAS, type Categoria, type Etiqueta, type Producto, type Vista } from './domain/tipos'
+import { Ajustes } from './ui/Ajustes'
+import type { CambioFoto } from './ui/CampoFoto'
+import { Encabezado } from './ui/Encabezado'
+import { HojaProducto, type DatosProducto } from './ui/HojaProducto'
+import { ListaProductos } from './ui/ListaProductos'
+import { BarraLateral, NavInferior, VISTAS } from './ui/Navegacion'
+import { escribiendo, useDisposicion, useTema } from './ui/preferencias'
+import { Toast } from './ui/Toast'
+import { useToast } from './ui/useToast'
+
+interface Props {
+  repo: Repositorio
+  email?: string
+  onSalir?: () => void
+}
+
+type Edicion = { tipo: 'nuevo' } | { tipo: 'editar'; id: string }
+
+function contar<K extends string>(claves: readonly K[], fn: (k: K) => number): Record<K, number> {
+  return Object.fromEntries(claves.map((k) => [k, fn(k)])) as Record<K, number>
+}
+
+function textoProductos(n: number) {
+  return `${n} ${n === 1 ? 'producto' : 'productos'}`
+}
+
+export function Despensa({ repo, email, onSalir }: Props) {
+  const { toast, mostrar, cerrar } = useToast()
+  const { productos, cargando, errorCarga, crear, actualizar, eliminar, reemplazar, recargar } = useProductos(repo, mostrar)
+  const { tema, setTema } = useTema()
+  const { disposicion, setDisposicion } = useDisposicion()
+
+  const [vista, setVista] = useState<Vista>('por-comprar')
+  const [categoria, setCategoria] = useState<Categoria | null>(null)
+  const [etiqueta, setEtiqueta] = useState<Etiqueta | null>(null)
+  const [busqueda, setBusqueda] = useState('')
+  const [edicion, setEdicion] = useState<Edicion | null>(null)
+  const [ajustesAbiertos, setAjustesAbiertos] = useState(false)
+  const refBusqueda = useRef<HTMLInputElement>(null)
+
+  const hayFiltros = categoria !== null || etiqueta !== null || busqueda.trim() !== ''
+
+  const contadorVista = useMemo(() => contar(['por-comprar', 'en-casa', 'todos'] as const, (v) => filtrarPorVista(productos, v).length), [productos])
+  const enVista = useMemo(() => filtrarPorVista(productos, vista), [productos, vista])
+  // Conteos de la barra lateral: respetan vista, búsqueda y el otro filtro, pero no el propio.
+  const contadorCategoria = useMemo(() => {
+    const base = buscar(filtrarPorEtiqueta(enVista, etiqueta), busqueda)
+    return contar(CATEGORIAS, (c) => base.filter((p) => p.categoria === c).length)
+  }, [enVista, etiqueta, busqueda])
+  const contadorEtiqueta = useMemo(() => {
+    const base = buscar(categoria ? enVista.filter((p) => p.categoria === categoria) : enVista, busqueda)
+    return contar(ETIQUETAS, (e) => base.filter((p) => p.etiquetas.includes(e)).length)
+  }, [enVista, categoria, busqueda])
+
+  const visibles = useMemo(
+    () => filtrarProductos(productos, { vista, categoria, etiqueta, busqueda }),
+    [productos, vista, categoria, etiqueta, busqueda],
+  )
+  const grupos = useMemo(() => agruparPorCategoria(visibles), [visibles])
+  const total = useMemo(() => totalEstimado(visibles), [visibles])
+
+  const nombreVista = VISTAS.find((v) => v.vista === vista)!.nombre
+  const resumen =
+    vista === 'por-comprar'
+      ? `${textoProductos(visibles.length)} · ${formatoCLP(total)} estimado${hayFiltros ? ' (filtrado)' : ''}`
+      : `${textoProductos(visibles.length)}${hayFiltros ? ' (filtrado)' : ''}`
+
+  const alternar = useCallback(
+    (p: Producto) => {
+      const nuevo = !p.tenemos
+      void actualizar(p.id, { tenemos: nuevo })
+      // Si el producto sale de la vista actual, se ofrece deshacer.
+      const sale = (vista === 'por-comprar' && nuevo) || (vista === 'en-casa' && !nuevo)
+      if (sale) {
+        mostrar(nuevo ? `${p.nombre}: ya lo tenemos` : `${p.nombre}: vuelve a por comprar`, {
+          etiqueta: 'Deshacer',
+          onClick: () => void actualizar(p.id, { tenemos: !nuevo }),
+        })
+      }
+    },
+    [actualizar, mostrar, vista],
+  )
+
+  const editar = useCallback((p: Producto) => setEdicion({ tipo: 'editar', id: p.id }), [])
+  const nuevo = useCallback(() => setEdicion({ tipo: 'nuevo' }), [])
+  const cerrarEdicion = useCallback(() => setEdicion(null), [])
+  const cerrarAjustes = useCallback(() => setAjustesAbiertos(false), [])
+
+  const productoEnEdicion = edicion?.tipo === 'editar' ? (productos.find((p) => p.id === edicion.id) ?? null) : null
+
+  const borrarFoto = (ref: string | null | undefined) => {
+    if (ref) void repo.borrarImagen(ref).catch(() => undefined) // limpieza: si falla, queda huérfana
+  }
+
+  const guardar = async (datos: DatosProducto, foto: CambioFoto) => {
+    const anterior = productoEnEdicion?.imagen ?? null
+    let imagen = anterior
+    let subida: string | null = null
+    if (foto.tipo === 'nueva') {
+      try {
+        subida = await repo.guardarImagen(foto.blob)
+      } catch (e) {
+        mostrar(`No se pudo guardar la foto: ${e instanceof Error ? e.message : 'error desconocido'}`)
+        return
+      }
+      imagen = subida
+    } else if (foto.tipo === 'quitar') {
+      imagen = null
+    }
+
+    const input = { ...datos, imagen }
+    const ok = productoEnEdicion ? await actualizar(productoEnEdicion.id, input) : await crear(input)
+    if (!ok) {
+      borrarFoto(subida)
+      return
+    }
+    if (anterior !== imagen) borrarFoto(anterior)
+    setEdicion(null)
+  }
+
+  const borrar = async () => {
+    if (!productoEnEdicion) return
+    const { id, imagen } = productoEnEdicion
+    setEdicion(null)
+    if (await eliminar(id)) borrarFoto(imagen)
+  }
+
+  const compartir = async () => {
+    const texto = textoCompartir(visibles)
+    if (typeof navigator.share === 'function' && matchMedia('(pointer: coarse)').matches) {
+      try {
+        await navigator.share({ title: 'Lista de compras', text: texto })
+      } catch (e) {
+        if ((e as DOMException).name !== 'AbortError') mostrar('No se pudo compartir la lista')
+      }
+      return
+    }
+    try {
+      await navigator.clipboard.writeText(texto)
+      mostrar('Lista copiada: pégala en WhatsApp')
+    } catch {
+      mostrar('No se pudo copiar la lista')
+    }
+  }
+
+  const limpiarFiltros = () => {
+    setCategoria(null)
+    setEtiqueta(null)
+    setBusqueda('')
+  }
+
+  const cambiarVista = (v: Vista) => {
+    setVista(v)
+    window.scrollTo({ top: 0 })
+  }
+
+  // Atajos de teclado (PC): / buscar, N nuevo, 1-2-3 vistas. Nunca mientras se escribe o hay un diálogo.
+  const atajos = useRef({ nuevo, cambiarVista })
+  atajos.current = { nuevo, cambiarVista }
+  useEffect(() => {
+    const alTeclear = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || e.altKey || e.repeat) return
+      if (document.querySelector('dialog[open]')) return
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault()
+        refBusqueda.current?.focus()
+        return
+      }
+      if (e.ctrlKey || e.metaKey || escribiendo()) return
+      if (e.key === '/') {
+        e.preventDefault()
+        refBusqueda.current?.focus()
+      } else if (e.key.toLowerCase() === 'n') {
+        e.preventDefault()
+        atajos.current.nuevo()
+      } else if (['1', '2', '3'].includes(e.key)) {
+        atajos.current.cambiarVista(VISTAS[Number(e.key) - 1].vista)
+      }
+    }
+    window.addEventListener('keydown', alTeclear)
+    return () => window.removeEventListener('keydown', alTeclear)
+  }, [])
+
+  let contenido: ReactNode
+  if (cargando) {
+    contenido = <Vacio icono={<LoaderCircle className="animate-spin" />} titulo="Cargando la despensa…" />
+  } else if (errorCarga) {
+    contenido = (
+      <Vacio icono={<CircleAlert />} titulo="No se pudo cargar la lista" detalle={errorCarga}>
+        <button type="button" className="btn-primario" onClick={() => void recargar()}>
+          Reintentar
+        </button>
+      </Vacio>
+    )
+  } else if (grupos.length === 0) {
+    contenido = hayFiltros ? (
+      <Vacio icono={<SearchX />} titulo="Nada con esos filtros" detalle="Prueba con otra palabra o quita los filtros.">
+        <button type="button" className="btn-secundario" onClick={limpiarFiltros}>
+          Limpiar filtros
+        </button>
+      </Vacio>
+    ) : vista === 'por-comprar' ? (
+      <Vacio icono={<PartyPopper />} titulo="¡Nada por comprar!" detalle="La despensa está al día." />
+    ) : vista === 'en-casa' ? (
+      <Vacio icono={<House />} titulo="Aún no hay nada en casa" detalle="Marca los productos que ya tienes y aparecerán aquí." />
+    ) : (
+      <Vacio icono={<ShoppingBasket />} titulo="La despensa está vacía" detalle="Agrega tu primer producto.">
+        <button type="button" className="btn-primario" onClick={nuevo}>
+          Agregar producto
+        </button>
+      </Vacio>
+    )
+  } else {
+    contenido = (
+      <ListaProductos
+        grupos={grupos}
+        disposicion={disposicion}
+        mostrarSubtotal={vista === 'por-comprar'}
+        onAlternar={alternar}
+        onEditar={editar}
+      />
+    )
+  }
+
+  return (
+    <div className="min-h-dvh pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] lg:grid lg:grid-cols-[17.5rem_minmax(0,1fr)]">
+      <BarraLateral
+        vista={vista}
+        categoria={categoria}
+        etiqueta={etiqueta}
+        contadorVista={contadorVista}
+        contadorCategoria={contadorCategoria}
+        contadorEtiqueta={contadorEtiqueta}
+        modo={repo.modo}
+        email={email}
+        onVista={cambiarVista}
+        onCategoria={setCategoria}
+        onEtiqueta={setEtiqueta}
+        onAjustes={() => setAjustesAbiertos(true)}
+      />
+
+      <div className="min-w-0">
+        <Encabezado
+          titulo={nombreVista}
+          resumen={resumen}
+          busqueda={busqueda}
+          categoria={categoria}
+          etiqueta={etiqueta}
+          disposicion={disposicion}
+          puedeCompartir={vista === 'por-comprar' && visibles.length > 0}
+          refBusqueda={refBusqueda}
+          onBusqueda={setBusqueda}
+          onCategoria={setCategoria}
+          onEtiqueta={setEtiqueta}
+          onDisposicion={setDisposicion}
+          onCompartir={() => void compartir()}
+          onAgregar={nuevo}
+          onAjustes={() => setAjustesAbiertos(true)}
+        />
+
+        <main className="mx-auto max-w-[110rem] px-4 pt-4 pb-[calc(10.5rem+env(safe-area-inset-bottom))] md:px-6 lg:px-10 lg:pt-6 lg:pb-16">
+          <div className="mb-4 lg:hidden">
+            <h1 className="text-[1.75rem] leading-tight font-semibold tracking-tight">{nombreVista}</h1>
+            <p className="mt-0.5 text-sm text-tinta-3 tabular-nums">{cargando ? ' ' : resumen}</p>
+          </div>
+          {contenido}
+        </main>
+      </div>
+
+      <NavInferior
+        vista={vista}
+        contadorVista={contadorVista}
+        total={total}
+        cantidad={visibles.length}
+        mostrarResumen={vista === 'por-comprar' && !cargando && visibles.length > 0}
+        onVista={cambiarVista}
+        onCompartir={() => void compartir()}
+        onAgregar={nuevo}
+      />
+
+      <Toast toast={toast} onCerrar={cerrar} />
+
+      {edicion && (
+        <HojaProducto
+          // La clave reinicia el formulario al cambiar de producto.
+          key={edicion.tipo === 'editar' ? edicion.id : 'nuevo'}
+          producto={productoEnEdicion}
+          inicial={{ categoria: categoria ?? 'Alimentos', tenemos: vista === 'en-casa' }}
+          onGuardar={guardar}
+          onEliminar={() => void borrar()}
+          onCerrar={cerrarEdicion}
+          avisar={mostrar}
+        />
+      )}
+
+      {ajustesAbiertos && (
+        <Ajustes
+          modo={repo.modo}
+          email={email}
+          productos={productos}
+          tema={tema}
+          onTema={setTema}
+          onReemplazar={reemplazar}
+          onSalir={onSalir}
+          onCerrar={cerrarAjustes}
+          avisar={mostrar}
+        />
+      )}
+    </div>
+  )
+}
+
+function Vacio({ icono, titulo, detalle, children }: { icono: ReactNode; titulo: string; detalle?: string; children?: ReactNode }) {
+  return (
+    <div className="flex flex-col items-center px-8 pt-16 text-center lg:pt-24">
+      <div className="grid size-16 place-items-center rounded-3xl bg-acento-suave text-acento-tinta [&_svg]:size-7" aria-hidden="true">
+        {icono}
+      </div>
+      <h2 className="mt-5 text-lg font-semibold tracking-tight">{titulo}</h2>
+      {detalle && <p className="mt-1 max-w-xs text-tinta-2">{detalle}</p>}
+      {children && <div className="mt-5">{children}</div>}
+    </div>
+  )
+}

@@ -1,0 +1,954 @@
+[
+  {
+    "nombre": "Aceite",
+    "categoria": "Alimentos",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": 4000,
+    "cantidad": "2"
+  },
+  {
+    "nombre": "Arroz",
+    "categoria": "Alimentos",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": 3000,
+    "cantidad": "1"
+  },
+  {
+    "nombre": "Atún",
+    "categoria": "Alimentos",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": 4000,
+    "cantidad": "4"
+  },
+  {
+    "nombre": "avena",
+    "categoria": "Alimentos",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "Azúcar",
+    "categoria": "Alimentos",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "Caracoquesos/Macaron",
+    "categoria": "Alimentos",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "cereales",
+    "categoria": "Alimentos",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "Champiñones",
+    "categoria": "Alimentos",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "descafeinado/café",
+    "categoria": "Alimentos",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "Endulzante",
+    "categoria": "Alimentos",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "Fideos",
+    "categoria": "Alimentos",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "fideos de sopa (Cabello de ángel o caracolitos)",
+    "categoria": "Alimentos",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "Garbanzos",
+    "categoria": "Alimentos",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": 3000,
+    "cantidad": "1"
+  },
+  {
+    "nombre": "Harina sin polvos",
+    "categoria": "Alimentos",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": 4000,
+    "cantidad": "4"
+  },
+  {
+    "nombre": "Huevos",
+    "categoria": "Alimentos",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": 5000,
+    "cantidad": "1"
+  },
+  {
+    "nombre": "Jalea",
+    "categoria": "Alimentos",
+    "tenemos": false,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "jugos",
+    "categoria": "Alimentos",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "Leche blanca",
+    "categoria": "Alimentos",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": 10000,
+    "cantidad": "10"
+  },
+  {
+    "nombre": "Leche c/chocolate",
+    "categoria": "Alimentos",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": 13000,
+    "cantidad": "10"
+  },
+  {
+    "nombre": "Lentejas",
+    "categoria": "Alimentos",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": 3500,
+    "cantidad": "1"
+  },
+  {
+    "nombre": "Manjar (DyL)",
+    "categoria": "Alimentos",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": 1500,
+    "cantidad": "1"
+  },
+  {
+    "nombre": "mermelada",
+    "categoria": "Alimentos",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "Milo/Cacao/Colacao",
+    "categoria": "Alimentos",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "Paltas",
+    "categoria": "Alimentos",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": 3000,
+    "cantidad": "6"
+  },
+  {
+    "nombre": "polvo de hornear",
+    "categoria": "Alimentos",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "Porotos",
+    "categoria": "Alimentos",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": 3000,
+    "cantidad": "1"
+  },
+  {
+    "nombre": "Salsa de tomates x3",
+    "categoria": "Alimentos",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": 2500,
+    "cantidad": "3"
+  },
+  {
+    "nombre": "Té club (Lider)",
+    "categoria": "Alimentos",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "cift",
+    "categoria": "Aseo",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "Cloro",
+    "categoria": "Aseo",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "Cortina baño",
+    "categoria": "Aseo",
+    "tenemos": false,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "Detergente",
+    "categoria": "Aseo",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "Esponjas",
+    "categoria": "Aseo",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "Lavalozas",
+    "categoria": "Aseo",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "limpiavidrios",
+    "categoria": "Aseo",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "lustramuebles vainilla",
+    "categoria": "Aseo",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "Lysoform",
+    "categoria": "Aseo",
+    "tenemos": false,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "paños amarillos (DyL)",
+    "categoria": "Aseo",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "toallas desinfectantes",
+    "categoria": "Aseo",
+    "tenemos": false,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "Alusa",
+    "categoria": "Cocina",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "bolsas carne",
+    "categoria": "Cocina",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "Bolsas con asa",
+    "categoria": "Cocina",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "Bolsas medianas",
+    "categoria": "Cocina",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "Papel mantequilla",
+    "categoria": "Cocina",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "servilletas (Dyl)",
+    "categoria": "Cocina",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "Toalla de papel",
+    "categoria": "Cocina",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "aji de color",
+    "categoria": "Condimentos",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "Canela en trozo",
+    "categoria": "Condimentos",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "comino",
+    "categoria": "Condimentos",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "orégano",
+    "categoria": "Condimentos",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "pimienta",
+    "categoria": "Condimentos",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "Sal",
+    "categoria": "Condimentos",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "salsa de soya",
+    "categoria": "Condimentos",
+    "tenemos": false,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "Comida moka Bravery otto",
+    "categoria": "Extras",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "Crema de mani",
+    "categoria": "Extras",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "Esencia vainilla",
+    "categoria": "Extras",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "Galletas varias chicas",
+    "categoria": "Extras",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "hierba mate",
+    "categoria": "Extras",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "Ketchup",
+    "categoria": "Extras",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "Leches colaciones mati",
+    "categoria": "Extras",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "maicena/semola",
+    "categoria": "Extras",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "Mayo",
+    "categoria": "Extras",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "Mostaza",
+    "categoria": "Extras",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "Té de hierbas",
+    "categoria": "Extras",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "Acelga/espinaca",
+    "categoria": "Feria",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": 1000,
+    "cantidad": "1"
+  },
+  {
+    "nombre": "Ajo",
+    "categoria": "Feria",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": 1000,
+    "cantidad": "1"
+  },
+  {
+    "nombre": "Apio",
+    "categoria": "Feria",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": 1500,
+    "cantidad": "1"
+  },
+  {
+    "nombre": "Betarraga",
+    "categoria": "Feria",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "Brócoli",
+    "categoria": "Feria",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": 1500,
+    "cantidad": "1"
+  },
+  {
+    "nombre": "Cebolla",
+    "categoria": "Feria",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "Cilantro",
+    "categoria": "Feria",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": 1000,
+    "cantidad": "1"
+  },
+  {
+    "nombre": "Coliflor",
+    "categoria": "Feria",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": 1500,
+    "cantidad": "1"
+  },
+  {
+    "nombre": "Frutas de estación x 3+",
+    "categoria": "Feria",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": 6500,
+    "cantidad": null
+  },
+  {
+    "nombre": "Lechuga",
+    "categoria": "Feria",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "Limones",
+    "categoria": "Feria",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": 1000,
+    "cantidad": "8"
+  },
+  {
+    "nombre": "Mote",
+    "categoria": "Feria",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "Papas",
+    "categoria": "Feria",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": 3000,
+    "cantidad": "3kg"
+  },
+  {
+    "nombre": "Pepinos",
+    "categoria": "Feria",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": 1000,
+    "cantidad": "3"
+  },
+  {
+    "nombre": "Pimenton",
+    "categoria": "Feria",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "Repollo",
+    "categoria": "Feria",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": 2000,
+    "cantidad": "1"
+  },
+  {
+    "nombre": "Tomates",
+    "categoria": "Feria",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": 2000,
+    "cantidad": "7"
+  },
+  {
+    "nombre": "Zanahoria",
+    "categoria": "Feria",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": 1000,
+    "cantidad": "10"
+  },
+  {
+    "nombre": "Zapallo",
+    "categoria": "Feria",
+    "tenemos": false,
+    "etiquetas": [],
+    "precio": 1000,
+    "cantidad": "1"
+  },
+  {
+    "nombre": "Zapallo italiano",
+    "categoria": "Feria",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": 1000,
+    "cantidad": "3"
+  },
+  {
+    "nombre": "acondicionador",
+    "categoria": "Higiene",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "cepillos de diente (lider)",
+    "categoria": "Higiene",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "Crema depilatoria",
+    "categoria": "Higiene",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "Crema 🍑",
+    "categoria": "Higiene",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "desodorante",
+    "categoria": "Higiene",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "Jabón",
+    "categoria": "Higiene",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "Papel higiénico DyL",
+    "categoria": "Higiene",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "pasta de dientes",
+    "categoria": "Higiene",
+    "tenemos": false,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "pañales moca 2",
+    "categoria": "Higiene",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "shampoo",
+    "categoria": "Higiene",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "shampoo moca",
+    "categoria": "Higiene",
+    "tenemos": false,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "Aceite puntas",
+    "categoria": "Personal",
+    "tenemos": false,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "Crema hidratante",
+    "categoria": "Personal",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "Desmaquillante",
+    "categoria": "Personal",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "Exfoliante",
+    "categoria": "Personal",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "Fijador",
+    "categoria": "Personal",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "Limpiador cerave",
+    "categoria": "Personal",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "Mascarilla",
+    "categoria": "Personal",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "Perfume",
+    "categoria": "Personal",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "Protector de calor",
+    "categoria": "Personal",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "Protector solar",
+    "categoria": "Personal",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "Pétalos de algodón",
+    "categoria": "Personal",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "Toallas higiénicas",
+    "categoria": "Personal",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "Cerdo",
+    "categoria": "Refrigerados/Congelados",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "Choclo congelado",
+    "categoria": "Refrigerados/Congelados",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "Croqueta Sadia",
+    "categoria": "Refrigerados/Congelados",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "Hamburguesas",
+    "categoria": "Refrigerados/Congelados",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "Jamon",
+    "categoria": "Refrigerados/Congelados",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "Mantequilla",
+    "categoria": "Refrigerados/Congelados",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "Nuggets Sadia",
+    "categoria": "Refrigerados/Congelados",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "Pollo",
+    "categoria": "Refrigerados/Congelados",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "Quesillo",
+    "categoria": "Refrigerados/Congelados",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "queso",
+    "categoria": "Refrigerados/Congelados",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "Vacuno",
+    "categoria": "Refrigerados/Congelados",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  },
+  {
+    "nombre": "Yogurt",
+    "categoria": "Refrigerados/Congelados",
+    "tenemos": true,
+    "etiquetas": [],
+    "precio": null,
+    "cantidad": null
+  }
+]

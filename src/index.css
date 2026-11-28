@@ -1,0 +1,229 @@
+@import 'tailwindcss';
+
+/*
+ * Sistema de diseño de Despensa.
+ *
+ * 1. Tokens primitivos en OKLCH (:root y .dark): papel cálido, tinta, acento albahaca.
+ * 2. @theme inline los expone como utilidades semánticas: bg-fondo, bg-superficie, text-tinta-2,
+ *    border-linea, bg-acento, etc. En los componentes solo se usan nombres semánticos, nunca
+ *    colores crudos de Tailwind (green-600, neutral-200…).
+ * 3. Tinte por tono: cada categoría y etiqueta define solo su tono (--h) y la clase .tinte
+ *    calcula fondo y texto con la luminosidad del tema. Un tono, nueve categorías distinguibles,
+ *    contraste parejo en claro y oscuro.
+ */
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: light;
+
+  --fondo: oklch(0.975 0.006 85);
+  --superficie: oklch(1 0 0);
+  --superficie-2: oklch(0.955 0.007 85);
+  --superficie-3: oklch(0.92 0.009 85);
+  --linea: oklch(0.905 0.01 85);
+  --linea-fuerte: oklch(0.82 0.012 85);
+  --tinta: oklch(0.22 0.015 85);
+  --tinta-2: oklch(0.45 0.014 85);
+  --tinta-3: oklch(0.58 0.012 85);
+
+  --acento: oklch(0.52 0.13 155);
+  --acento-hover: oklch(0.46 0.125 155);
+  --acento-suave: oklch(0.94 0.045 155);
+  --acento-tinta: oklch(0.36 0.09 155);
+  --sobre-acento: oklch(0.99 0.01 155);
+
+  --peligro: oklch(0.55 0.2 27);
+  --peligro-suave: oklch(0.95 0.035 27);
+
+  /* Luminosidad y croma de los tintes de categoría (el tono lo pone cada elemento). */
+  --tinte-fondo-l: 0.94;
+  --tinte-fondo-c: 0.045;
+  --tinte-tinta-l: 0.42;
+  --tinte-tinta-c: 0.11;
+
+  --sombra-flota: 0 1px 2px oklch(0.2 0.02 85 / 0.06), 0 8px 24px -6px oklch(0.2 0.02 85 / 0.18);
+}
+
+.dark {
+  color-scheme: dark;
+
+  --fondo: oklch(0.17 0.008 85);
+  --superficie: oklch(0.21 0.009 85);
+  --superficie-2: oklch(0.25 0.01 85);
+  --superficie-3: oklch(0.3 0.011 85);
+  --linea: oklch(0.29 0.01 85);
+  --linea-fuerte: oklch(0.38 0.012 85);
+  --tinta: oklch(0.96 0.005 85);
+  --tinta-2: oklch(0.76 0.01 85);
+  --tinta-3: oklch(0.62 0.01 85);
+
+  --acento: oklch(0.74 0.15 155);
+  --acento-hover: oklch(0.8 0.14 155);
+  --acento-suave: oklch(0.31 0.06 155);
+  --acento-tinta: oklch(0.88 0.09 155);
+  --sobre-acento: oklch(0.2 0.05 155);
+
+  --peligro: oklch(0.7 0.17 27);
+  --peligro-suave: oklch(0.3 0.07 27);
+
+  --tinte-fondo-l: 0.3;
+  --tinte-fondo-c: 0.05;
+  --tinte-tinta-l: 0.86;
+  --tinte-tinta-c: 0.09;
+
+  --sombra-flota: 0 1px 2px oklch(0 0 0 / 0.3), 0 10px 30px -6px oklch(0 0 0 / 0.55);
+}
+
+@theme inline {
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --color-fondo: var(--fondo);
+  --color-superficie: var(--superficie);
+  --color-superficie-2: var(--superficie-2);
+  --color-superficie-3: var(--superficie-3);
+  --color-linea: var(--linea);
+  --color-linea-fuerte: var(--linea-fuerte);
+  --color-tinta: var(--tinta);
+  --color-tinta-2: var(--tinta-2);
+  --color-tinta-3: var(--tinta-3);
+  --color-acento: var(--acento);
+  --color-acento-hover: var(--acento-hover);
+  --color-acento-suave: var(--acento-suave);
+  --color-acento-tinta: var(--acento-tinta);
+  --color-sobre-acento: var(--sobre-acento);
+  --color-peligro: var(--peligro);
+  --color-peligro-suave: var(--peligro-suave);
+
+  --shadow-flota: var(--sombra-flota);
+
+  --animate-sube: sube 260ms cubic-bezier(0.2, 0.9, 0.3, 1);
+  --animate-entra-derecha: entra-derecha 260ms cubic-bezier(0.2, 0.9, 0.3, 1);
+  --animate-aparece: aparece 180ms ease-out;
+  --animate-pop: pop 220ms cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+@keyframes sube {
+  from { transform: translateY(100%); }
+}
+@keyframes entra-derecha {
+  from { transform: translateX(100%); }
+}
+@keyframes aparece {
+  from { opacity: 0; transform: translateY(4px); }
+}
+@keyframes pop {
+  0% { transform: scale(0.6); }
+  100% { transform: scale(1); }
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scrollbar-gutter: stable;
+  }
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+  body {
+    @apply bg-fondo font-sans text-tinta antialiased;
+    -webkit-tap-highlight-color: transparent;
+    font-feature-settings: 'ss01', 'cv11';
+  }
+  :focus-visible {
+    outline: 2px solid var(--acento);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--acento-suave);
+  }
+  dialog {
+    max-width: none;
+    max-height: none;
+    padding: 0;
+    border: 0;
+    color: inherit;
+    background: transparent;
+  }
+  dialog::backdrop {
+    background: oklch(0.15 0.01 85 / 0.45);
+    backdrop-filter: blur(3px);
+  }
+  [popover] {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    overflow: visible;
+  }
+}
+
+/* ---- Componentes base ---- */
+
+@utility tinte {
+  background-color: oklch(var(--tinte-fondo-l) var(--tinte-fondo-c) var(--h, 85));
+  color: oklch(var(--tinte-tinta-l) var(--tinte-tinta-c) var(--h, 85));
+}
+@utility tinte-texto {
+  color: oklch(var(--tinte-tinta-l) var(--tinte-tinta-c) var(--h, 85));
+}
+
+@utility btn {
+  display: inline-flex;
+  height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 0.875rem;
+  padding-inline: 1rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color 150ms, color 150ms, transform 120ms, box-shadow 150ms;
+  &:active:not(:disabled) { transform: scale(0.97); }
+  &:disabled { opacity: 0.5; cursor: not-allowed; }
+}
+@utility btn-primario {
+  @apply btn bg-acento text-sobre-acento hover:bg-acento-hover;
+}
+@utility btn-secundario {
+  @apply btn border border-linea bg-superficie text-tinta hover:bg-superficie-2;
+}
+@utility btn-fantasma {
+  @apply btn text-tinta-2 hover:bg-superficie-2 hover:text-tinta;
+}
+@utility btn-peligro {
+  @apply btn bg-peligro text-white hover:opacity-90 dark:text-fondo;
+}
+@utility btn-icono {
+  @apply btn w-11 shrink-0 px-0 text-tinta-2 hover:bg-superficie-2 hover:text-tinta;
+}
+
+@utility campo {
+  @apply h-12 w-full rounded-xl border border-linea bg-superficie px-3.5 text-base text-tinta transition outline-none placeholder:text-tinta-3 hover:border-linea-fuerte focus:border-acento focus:ring-4 focus:ring-acento/15;
+}
+
+@utility etiqueta-campo {
+  @apply text-[0.8125rem] font-semibold text-tinta-2;
+}
+
+@utility chip {
+  @apply inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-linea bg-superficie px-3 text-sm font-medium whitespace-nowrap text-tinta-2 transition select-none hover:border-linea-fuerte hover:text-tinta aria-pressed:border-transparent aria-pressed:bg-tinta aria-pressed:text-fondo;
+}
+
+@utility kbd {
+  @apply inline-grid h-5 min-w-5 place-items-center rounded-md border border-linea bg-superficie-2 px-1 font-sans text-[0.6875rem] font-semibold text-tinta-3;
+}
+
+@utility sin-scroll {
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}
