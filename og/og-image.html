@@ -1,0 +1,48 @@
+<!doctype html>
+<!--
+  Fuente de public/og-image.png (vista previa al compartir el enlace en WhatsApp, redes, etc.).
+  Para regenerarla: abre este archivo con un navegador a 1200x630 y captura la pantalla.
+-->
+<html lang="es-CL">
+  <head>
+    <meta charset="UTF-8" />
+    <style>
+      * { box-sizing: border-box; margin: 0; }
+      html, body { width: 1200px; height: 630px; }
+      body {
+        font-family: 'Segoe UI', system-ui, -apple-system, Arial, sans-serif;
+        background: oklch(0.975 0.006 85); color: oklch(0.22 0.015 85);
+        display: flex; align-items: center; gap: 64px; padding: 0 88px;
+      }
+      .left { flex: 1; }
+      .icon { width: 120px; height: 120px; display: block; }
+      h1 { margin-top: 36px; font-size: 96px; font-weight: 700; letter-spacing: -3px; line-height: 1; }
+      p { margin-top: 24px; font-size: 36px; line-height: 1.3; color: oklch(0.45 0.014 85); }
+      .list {
+        width: 430px; flex: none; background: #fff; border: 2px solid oklch(0.905 0.01 85);
+        border-radius: 32px; padding: 14px 26px; box-shadow: 0 18px 40px oklch(0.22 0.015 85 / 0.08);
+      }
+      .row { display: flex; align-items: center; gap: 18px; padding: 16px 0; }
+      .row + .row { border-top: 2px solid oklch(0.955 0.007 85); }
+      .row img { width: 72px; height: 72px; border-radius: 16px; object-fit: cover; background: oklch(0.955 0.007 85); }
+      .row b { flex: 1; font-size: 30px; font-weight: 600; }
+      .tag { font-size: 22px; font-weight: 700; padding: 8px 16px; border-radius: 999px; }
+      .hay { color: oklch(0.36 0.09 155); background: oklch(0.94 0.045 155); }
+      .poco { color: oklch(0.42 0.09 70); background: oklch(0.94 0.06 85); }
+      .falta { color: oklch(0.45 0.17 27); background: oklch(0.95 0.035 27); }
+    </style>
+  </head>
+  <body>
+    <div class="left">
+      <img class="icon" src="../public/icon.svg" alt="" />
+      <h1>SuperFeria</h1>
+      <p>La lista de víveres de la casa: qué tenemos y qué hay que comprar.</p>
+    </div>
+    <div class="list">
+      <div class="row"><img src="../public/productos/huevos.webp" alt="" /><b>Huevos</b><span class="tag hay">Hay</span></div>
+      <div class="row"><img src="../public/productos/arroz.webp" alt="" /><b>Arroz</b><span class="tag poco">Queda poco</span></div>
+      <div class="row"><img src="../public/productos/cafe.webp" alt="" /><b>Café</b><span class="tag falta">Falta</span></div>
+      <div class="row"><img src="../public/productos/fideos.webp" alt="" /><b>Fideos</b><span class="tag hay">Hay</span></div>
+    </div>
+  </body>
+</html>
