@@ -30,6 +30,18 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,ico,webmanifest,woff2}'],
         navigateFallback: '/index.html',
+        // Fotos del catálogo (public/productos): fuera del precache (~120 archivos), se guardan al verlas.
+        runtimeCaching: [
+          {
+            urlPattern: /\/productos\/[^/]+\.webp$/,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'fotos-catalogo',
+              expiration: { maxEntries: 300 },
+              cacheableResponse: { statuses: [0, 200] },
+            },
+          },
+        ],
       },
     }),
   ],
