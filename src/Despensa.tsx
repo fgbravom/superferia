@@ -231,6 +231,18 @@ export function Despensa({ repo, email, onSalir, workspaces: ws }: Props) {
         pendientes={ws.invitaciones.length}
         variante={variante}
         onAbrir={() => setPanelWorkspace('menu')}
+        // Barra lateral (escritorio): lista desplegable bajo el botón. Encabezado móvil: hoja inferior.
+        desplegable={
+          variante === 'bloque'
+            ? {
+                workspaces: ws.workspaces,
+                activoId: ws.activo.id,
+                onActivar: ws.onActivar,
+                onAdministrar: () => setPanelWorkspace('hoja'),
+                onNuevo: () => setPanelWorkspace('nuevo'),
+              }
+            : undefined
+        }
       />
     )
 
