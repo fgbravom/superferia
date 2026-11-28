@@ -38,7 +38,12 @@ export function useAuth(cliente: SupabaseClient) {
   /** Devuelve un aviso para mostrar (éxito o error) y si salió bien. */
   const registrar = useCallback(
     async (correo: string, clave: string): Promise<{ ok: boolean; mensaje: string }> => {
-      const { data, error } = await cliente.auth.signUp({ email: correo.trim(), password: clave })
+      // El link del correo vuelve al sitio desde donde se registró (si está en las Redirect URLs de Supabase).
+      const { data, error } = await cliente.auth.signUp({
+        email: correo.trim(),
+        password: clave,
+        options: { emailRedirectTo: window.location.origin },
+      })
       if (error) return { ok: false, mensaje: traducir(error.message) }
       return {
         ok: true,
